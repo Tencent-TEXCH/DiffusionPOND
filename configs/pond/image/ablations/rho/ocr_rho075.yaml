@@ -1,0 +1,10 @@
+# OCR rho ablation; inherit the current formal image experiment settings.
+extends: ../../ocr_rho05.yaml
+name: image-sd35m-turbo-pond-ocr-rho075-n8-ema099-r32-5k
+algorithm:
+  options:
+    fake_worst_mix_ratio: 0.75
+training:
+  max_updates: 5000
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/ablations/rho/ocr_rho075

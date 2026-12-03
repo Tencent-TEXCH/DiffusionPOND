@@ -1,0 +1,24 @@
+# POND, GenEval reward. Requires the GenEval worker bundle (docs/geneval.md).
+extends: sd35m_turbo_pickscore.yaml
+name: sd35m-turbo-pond-geneval
+reward:
+  name: geneval
+  checkpoint: ${GENEVAL_MANIFEST}
+  revision: ${GENEVAL_MANIFEST_SHA256}
+  normalization: raw
+  weights: {geneval: 1.0}
+  options:
+    worker_python: ${GENEVAL_PYTHON}
+    microbatch: 8
+    detector_microbatch: 8
+    color_workers: 0
+    startup_timeout: 300
+    request_timeout: 300
+data:
+  manifest: ${GENEVAL_TRAIN_MANIFEST}
+  sha256: ${GENEVAL_TRAIN_SHA256}
+evaluation:
+  manifest: ${GENEVAL_EVAL_MANIFEST}
+  manifest_sha256: ${GENEVAL_EVAL_SHA256}
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/sd35m_turbo_pond_geneval

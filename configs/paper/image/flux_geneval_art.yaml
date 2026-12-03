@@ -1,0 +1,90 @@
+# Full-budget training candidate; not certified historical reproduction.
+extends: ["../../examples/flux_pickscore.yaml","../geneval-assets.yaml","../flux-model-assets.yaml"]
+name: paper-flux_geneval_art-candidate
+seed: 42
+algorithm:
+  name: diffusionart
+  options:
+    restore_zero_signal: false
+    covariance:
+      reduction: unbiased
+      direction_mode: historical
+      scale_mode: unit_normalized_covariance
+      guidance_gain: 1
+      zero_signal_mode: exact
+    loss:
+      loss_space: velocity_linear_sigma
+      direction_normalization: rms
+      mask_space: velocity
+      velocity_mask_metric: scheduler_reference_metric
+      corrective_mask_enabled: true
+      q2_reference_sde_noise_level: 0.8
+      q2_reference_kl_threshold: 1.0e-05
+model:
+  name: flux
+  checkpoint: ${FLUX_MODEL}
+  revision: 3de623fc3c33e44ffbe2bad470d0f45bccf2eb21
+reward:
+  name: geneval
+  checkpoint: ${GENEVAL_MANIFEST}
+  revision: ${GENEVAL_MANIFEST_SHA256}
+  normalization: raw
+  weights:
+    geneval: 1
+  options:
+    worker_python: ${GENEVAL_PYTHON}
+    microbatch: 1
+    detector_microbatch: 1
+    color_workers: 0
+    startup_timeout: 300
+    request_timeout: 300
+data:
+  manifest: ${GENEVAL_TRAIN_MANIFEST}
+  sha256: ${GENEVAL_TRAIN_SHA256}
+  shuffle: true
+sampling:
+  steps: 6
+  prompts_per_rollout: 48
+  samples_per_prompt: 24
+  microbatch: 3
+  guidance_scale: 3.5
+  height: 512
+  width: 512
+  options:
+    train_timesteps:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+training:
+  max_updates: 1000
+  learning_rate: 0.0003
+  microbatch: 3
+  precision: bf16
+  allow_tf32: true
+  grad_clip: 1
+  optimizer: adamw
+  weight_decay: 0.0001
+  betas:
+  - 0.9
+  - 0.999
+  epsilon: 1.0e-08
+evaluation:
+  every_updates: 50
+  at_updates: []
+  manifest: ${GENEVAL_EVAL_MANIFEST}
+  manifest_sha256: ${GENEVAL_EVAL_SHA256}
+  sampling_steps: 28
+  height: 512
+  width: 512
+  seed: 42
+runtime:
+  log: wandb
+  output_dir: ${PAPER_OUTPUT_ROOT}/flux_geneval_art
+  device: cuda
+  distributed: ddp
+  checkpoint_every: 200
+  checkpoint_at_updates:
+  - 1000

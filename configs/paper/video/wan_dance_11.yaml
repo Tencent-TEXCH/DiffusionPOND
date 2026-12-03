@@ -1,0 +1,12 @@
+extends: wan_art_11.yaml
+name: paper-wan-dance-11
+algorithm:
+  name: dancegrpo
+  options:
+    advantage_epsilon: 0.00000001
+    loss: {ratio_clip: 0.0001, advantage_clip: 5.0}
+sampling:
+  options:
+    noise_level: 0.25
+runtime:
+  output_dir: ${PAPER_VIDEO_OUTPUT_ROOT}/wan-dance-11

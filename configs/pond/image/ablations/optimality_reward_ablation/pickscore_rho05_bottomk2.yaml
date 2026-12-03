@@ -1,0 +1,8 @@
+# Optimality weighting counterpart of the existing uniform-weight bottomk ablation.
+extends: ../bottomk_ablation/pickscore_rho05_bottomk2.yaml
+name: image-sd35m-turbo-pond-pickscore-rho05-n8-ema099-r32-bottomk2-2k-optimality
+algorithm:
+  options:
+    optimality_reward_weighting: true
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/ablations/optimality_reward_ablation/pickscore_rho05_bottomk2

@@ -1,0 +1,10 @@
+# Independent topk ablation; the other selection count remains 1.
+extends: ../../pickscore_rho05.yaml
+name: image-sd35m-turbo-pond-pickscore-rho05-n8-ema099-r32-topk3-2k
+algorithm:
+  options:
+    bon_top_k: 3
+training:
+  max_updates: 2000
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/ablations/topk_ablation/pickscore_rho05_topk3

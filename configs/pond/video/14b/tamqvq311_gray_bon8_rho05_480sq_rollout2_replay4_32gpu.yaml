@@ -1,0 +1,10 @@
+# Same 14B 32-GPU two-step/replay-4 recipe; change only TA:MQ:VQ to 3:1:1.
+extends: tamqvq721_gray_bon8_rho05_480sq_rollout2_replay4_32gpu.yaml
+name: wan14b-t2v-pond-tamqvq311-gray-bon8-rho05-480sq-rollout2-replay4-32gpu
+reward:
+  weights:
+    TA: 3.0
+    MQ: 1.0
+    VQ: 1.0
+runtime:
+  output_dir: outputs/pond/video/14b/tamqvq311_gray_bon8_rho05_480sq_rollout2_replay4_32gpu

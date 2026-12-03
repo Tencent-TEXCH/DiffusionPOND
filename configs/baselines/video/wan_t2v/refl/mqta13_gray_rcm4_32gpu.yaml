@@ -1,0 +1,11 @@
+# 32 GPUs: 32 global prompts, one ReFL sample per GPU.
+extends: mqta13_gray_rcm4.yaml
+name: wan-t2v-refl-mqta13-gray-rcm4-32gpu
+sampling:
+  prompts_per_rollout: 32
+runtime:
+  output_dir: outputs/video/wan_t2v/refl/mqta13_gray_rcm4_32gpu
+provenance:
+  notes: 32 GPUs, one prompt per GPU. Inherits the aligned 8-GPU ReFL recipe;
+    rCM 4-step rollout/eval, K=1, final-step gradients. Logs MQ+3TA and optimizes
+    -(0.25MQ+0.75TA) with reward_loss_scale=1.

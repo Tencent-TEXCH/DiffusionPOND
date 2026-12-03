@@ -1,0 +1,6 @@
+extends: hunyuan_art_721.yaml
+name: paper-hunyuan-scalar-vq-k8
+reward:
+  weights: {VQ: 1.0, MQ: 0.0, TA: 0.0}
+runtime:
+  output_dir: ${PAPER_VIDEO_OUTPUT_ROOT}/hunyuan-scalar-vq-k8

@@ -1,0 +1,12 @@
+# BoN N ablation with candidate buffer K=N.
+extends: ../../ocr_rho05.yaml
+name: image-sd35m-turbo-pond-ocr-rho05-n4-ema099-r32-2k
+algorithm:
+  options:
+    bon_n: 4
+sampling:
+  samples_per_prompt: 4
+training:
+  max_updates: 2000
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/ablations/N_ablation/ocr_rho05_n4

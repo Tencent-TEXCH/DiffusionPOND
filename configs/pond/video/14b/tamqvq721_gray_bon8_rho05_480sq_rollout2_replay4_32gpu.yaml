@@ -1,0 +1,8 @@
+# Same 14B TA:MQ:VQ=7:2:1 recipe; replay four online samples per prompt.
+extends: tamqvq721_gray_bon8_rho05_480sq_rollout2_32gpu.yaml
+name: wan14b-t2v-pond-tamqvq721-gray-bon8-rho05-480sq-rollout2-replay4-32gpu
+algorithm:
+  options:
+    generator_replay_samples: 4
+runtime:
+  output_dir: outputs/pond/video/14b/tamqvq721_gray_bon8_rho05_480sq_rollout2_replay4_32gpu

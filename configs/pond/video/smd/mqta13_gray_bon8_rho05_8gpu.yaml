@@ -1,0 +1,13 @@
+# SMD initializes the ordinary Wan policy; training uses POND re-noising, NOT SMD ODE.
+# The model preset supplies the released SMD time grid, shared by train and eval.
+extends:
+  - ../mqta13_gray_bon8_rho05.yaml
+  - ../../../models/wan2.1_t2v_1.3b_smd4.yaml
+name: wan-smd13b-pond-mqta13-gray-bon8-rho05-8gpu
+runtime:
+  output_dir: outputs/pond/video/smd/mqta13_gray_bon8_rho05_8gpu
+provenance:
+  kind: smd_pond
+  reference: zjwfufu/SMD-Wan2.1-1.3B@89fc537a46ccf5e56ff8add6759b344328dbefe8
+  notes: Official BF16 adapter merge; fresh trainable attention LoRA. SMD RF nodes
+    with POND clean prediction and re-noising, not the released Euler sampler.

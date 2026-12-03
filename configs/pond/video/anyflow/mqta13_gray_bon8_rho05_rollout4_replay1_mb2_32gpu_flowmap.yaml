@@ -1,0 +1,10 @@
+extends: mqta13_gray_bon8_rho05_rollout4_replay1_mb2_32gpu.yaml
+name: wan-anyflow13b-pond-mqta13-gray-bon8-rho05-rollout4-replay1-mb2-32gpu-flowmap
+model:
+  options:
+    anyflow_sampler: flowmap
+runtime:
+  output_dir: outputs/pond/video/anyflow/mqta13_gray_bon8_rho05_rollout4_replay1_mb2_32gpu_flowmap
+provenance:
+  reference: NVlabs/AnyFlow bf9195a checkpoint; native four-step flow-map training rollouts and evaluation
+  notes: Replay re-noises the complete flow-map rollout's final clean endpoint at t=0.625 and predicts to zero.

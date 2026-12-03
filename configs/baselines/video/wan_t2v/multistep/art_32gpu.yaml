@@ -1,0 +1,7 @@
+# 32 global prompts; ART uses two disjoint updates per rollout.
+extends: art.yaml
+name: wan13b-native-multistep-art-mqta13-gray-32gpu
+sampling:
+  prompts_per_rollout: 32
+runtime:
+  output_dir: outputs/baselines/video/wan_t2v/multistep/art/mqta13_gray_32gpu

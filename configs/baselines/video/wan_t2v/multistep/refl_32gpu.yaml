@@ -1,0 +1,8 @@
+# 32 GPUs: 32 global prompts, one ReFL sample per GPU.
+# Example topology: 4 nodes x 8 GPUs; selected by the launcher.
+extends: refl.yaml
+name: wan13b-native-multistep-refl-mqta13-gray-32gpu
+sampling:
+  prompts_per_rollout: 32
+runtime:
+  output_dir: outputs/baselines/video/wan_t2v/multistep/refl/mqta13_gray_32gpu

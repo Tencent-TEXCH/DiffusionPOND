@@ -1,0 +1,15 @@
+# rCM Wan1.3B distillation uses standard CFG=5 (cfg_scale=CFG-1).
+# Generator loss: POND DMD + 0.5 * frozen base-teacher DMD.
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-teacher05-32gpu
+algorithm:
+  options:
+    cfg_scale: 4.0
+    teacher_loss_weight: 0.5
+    negative_prompt: 色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走
+model:
+  options:
+    teacher_checkpoint: ${WAN_T2V_1_3B_BASE_CHECKPOINT}
+    teacher_revision: 96b6b242ca1c2f24e9d02cd6596066fab6d310e2d7538f33ae267cb18d957e8f
+runtime:
+  output_dir: outputs/pond/video/cfg_teacher_ablation/mqta13_gray_bon8_rho05_teacher05_32gpu

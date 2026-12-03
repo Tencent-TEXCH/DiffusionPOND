@@ -1,0 +1,13 @@
+# Match the AnyFlow rollout4/replay1/mb2 32-GPU training budget.
+# Only the pretrained policy and time grid differ; both use POND re-noising.
+extends: mqta13_gray_bon8_rho05_8gpu.yaml
+name: wan-smd13b-pond-mqta13-gray-bon8-rho05-rollout4-replay1-mb2-32gpu
+algorithm:
+  options:
+    generator_replay_samples: 1
+sampling:
+  prompts_per_rollout: 32
+training:
+  microbatch: 2
+runtime:
+  output_dir: outputs/pond/video/smd/mqta13_gray_bon8_rho05_rollout4_replay1_mb2_32gpu

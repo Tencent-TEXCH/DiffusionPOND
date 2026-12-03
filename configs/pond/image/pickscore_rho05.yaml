@@ -1,0 +1,10 @@
+# Experiment entrypoint. Shared overrides are applied after the reward base.
+extends:
+- base/sd35m_turbo_pickscore.yaml
+- common.yaml
+name: image-sd35m-turbo-pond-pickscore-rho05-n8-ema099-r32-5k
+algorithm:
+  options:
+    fake_worst_mix_ratio: 0.5
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/pickscore_rho05

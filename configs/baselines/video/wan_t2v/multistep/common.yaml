@@ -1,0 +1,88 @@
+# Shared settings only; launch art.yaml, nft.yaml, fast.yaml or refl.yaml.
+# Train CFG off; evaluation CFG=6.
+extends: ../../../../models/wan2.1_t2v_1.3b_base.yaml
+task: t2v
+seed: 240925
+model:
+  name: wan_t2v
+  options:
+    base_checkpoint: ${WAN_T2V_BASE_MODEL}
+    base_revision: null
+    native_root: ${DANCEGRPO_ROOT}
+    finetune:
+      mode: lora
+      rank: 64
+      alpha: 64
+      target_modules:
+      - attn1.to_q
+      - attn1.to_k
+      - attn1.to_v
+      - attn1.to_out.0
+      - attn2.to_q
+      - attn2.to_k
+      - attn2.to_v
+      - attn2.to_out.0
+    allow_tf32: false
+    ffmpeg: ffmpeg
+    ffprobe: ffprobe
+    attention_backend: fa3
+    compile: true
+    activation_checkpoint_policy: attention
+    vae_cuda_graph: true
+    rollout_mode: multistep
+    evaluation_guidance_scale: 6.0
+    evaluation_negative_prompt: 色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走
+reward:
+  name: video_reward
+  checkpoint: ${VIDEO_REWARD_MODEL}
+  revision: ${VIDEO_REWARD_REVISION}
+  normalization: fixed
+  weights:
+    VQ: 0.0
+    MQ: 1.0
+    TA: 3.0
+  options:
+    backbone: ${VIDEO_REWARD_BACKBONE}
+    mq_grayscale: true
+    source_fps: 8.0
+data:
+  manifest: ${WAN_T2V_TRAIN_MANIFEST}
+  sha256: ${WAN_T2V_TRAIN_SHA256}
+  shuffle: true
+sampling:
+  steps: 16
+  prompts_per_rollout: 8
+  samples_per_prompt: 8
+  microbatch: 1
+  guidance_scale: 1.0
+  height: 480
+  width: 832
+  frames: 81
+  fps: 16.0
+  options:
+    shift: 5.0
+training:
+  max_updates: 1000
+  learning_rate: 0.0001
+  microbatch: 1
+  precision: bf16
+  grad_clip: 1.0
+  betas:
+  - 0.9
+  - 0.99
+  weight_decay: 0.0
+evaluation:
+  every_updates: 100
+  manifest: ${WAN_T2V_EVAL_MANIFEST}
+  manifest_sha256: ${WAN_T2V_EVAL_SHA256}
+  sampling_steps: 30
+  seed: 312
+  retain_all: true
+  fps: 16.0
+  reward_fps: 2.0
+  shift: 5.0
+runtime:
+  device: cuda
+  distributed: fsdp
+  checkpoint_every: 100
+  log: jsonl

@@ -1,0 +1,8 @@
+# Change only topk; retain uniform weighting and the opposite k=1.
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-topk3-32gpu
+algorithm:
+  options:
+    bon_top_k: 3
+runtime:
+  output_dir: outputs/pond/video/topk_ablation/mqta13_gray_bon8_rho05_topk3_32gpu

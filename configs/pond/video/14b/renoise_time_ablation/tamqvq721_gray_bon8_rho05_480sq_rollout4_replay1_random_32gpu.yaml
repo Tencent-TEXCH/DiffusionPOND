@@ -1,0 +1,10 @@
+extends: tamqvq721_gray_bon8_rho05_480sq_rollout2_replay1_random_32gpu.yaml
+name: wan14b-t2v-pond-tamqvq721-gray-bon8-rho05-480sq-rollout4-replay1-random-32gpu
+sampling:
+  steps: 4
+  options:
+    rollout_mid_angles: [1.3, 1.0, 0.6]
+evaluation:
+  sampling_steps: 4
+runtime:
+  output_dir: outputs/pond/video/14b/renoise_time_ablation/tamqvq721_gray_bon8_rho05_480sq_rollout4_replay1_random_32gpu

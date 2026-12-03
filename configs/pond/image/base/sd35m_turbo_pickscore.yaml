@@ -1,0 +1,133 @@
+# POND on SD3.5-M + TensorArt 4-step turbo LoRA, PickScore reward.
+# The turbo LoRA is fused into a frozen base; only a generator LoRA trains.
+# Launch: visual-rl --config configs/pond/image/pickscore_rho05.yaml --nproc-per-node 8
+name: sd35m-turbo-pond-pickscore
+task: t2i
+seed: 42
+algorithm:
+  name: pond
+  options:
+    bon_n: 4                   # N candidates ranked per fake update, drawn from the K-candidate buffer
+    fake_steps: 4              # score-LoRA updates per generator update
+    online_samples_per_prompt: 4  # online buffer size, independent of score updates
+    bon_top_k: 1
+    worst_bottom_k: 1
+    fake_worst_mix_ratio: 0.0  # rho: fraction of the fake score fitted to the bottom-k
+    ema_decay: 0.98            # EMA of the generator LoRA = BoN candidate source
+    fake_lr: 0.0001
+    fake_grad_clip: 1.0
+    score_time_shift: 3.0      # FM/DMD time ~ UniformShift(3), SD3's training shift
+    reward_group_normalization: true
+    cfg_scale: 0.0             # guided-teacher DMD weight w-1 on frozen SD3.5-M; 0 disables
+    rollout_early_exit: false
+    generator_warmup_steps: 0
+    fake_score_microbatch: 16  # >= local prompts x (1 + bottom_k): each FM update is one forward/backward
+    evaluation_weights: online
+    score_lora:
+      rank: 64
+      alpha: 64
+      target_modules: [attn.add_k_proj, attn.add_q_proj, attn.add_v_proj, attn.to_add_out,
+                       attn.to_k, attn.to_out.0, attn.to_q, attn.to_v]
+model:
+  name: sd3
+  checkpoint: ${SD3_MODEL}
+  revision: b940f670f0eda2d07fbb75229e779da1ad11eb80
+  options:
+    local_files_only: true
+    turbo_lora: ${SD3_TURBO}/lora_sd3.5m_4steps.safetensors
+    scaling_factor: 1.5305
+    shift_factor: 0.0609
+    latent_channels: 16
+    spatial_factor: 8
+    max_sequence_length: 128
+    gradient_checkpointing: true
+    decode_microbatch: 4
+    finetune:
+      mode: lora
+      rank: 64
+      alpha: 64
+      target_modules: [attn.add_k_proj, attn.add_q_proj, attn.add_v_proj, attn.to_add_out,
+                       attn.to_k, attn.to_out.0, attn.to_q, attn.to_v]
+reward:
+  name: pickscore
+  checkpoint: ${PICKSCORE_MODEL}
+  revision: a4e4367c6dfa7288a00c550414478f865b875800
+  normalization: fixed
+  weights: {pickscore: 1.0}
+  options:
+    local_files_only: true
+    processor: ${PICKSCORE_PROCESSOR}
+    processor_revision: 1c2b8495b28150b8a4922ee1c8edee224c284c0c
+    microbatch: 8
+data:
+  manifest: ${PICKSCORE_TRAIN_MANIFEST}
+  sha256: ${PICKSCORE_TRAIN_SHA256}
+  shuffle: true
+sampling:
+  steps: 4
+  prompts_per_rollout: 32      # global prompts per generator update (4 per rank on 8 GPUs)
+  samples_per_prompt: 8        # K: EMA candidate buffer per prompt
+  microbatch: 8
+  guidance_scale: 1
+  height: 512
+  width: 512
+  frames: 1
+  fps: 1.0
+  options:
+    # ComfyUI euler/beta(0.6,0.6) grid of the turbo LoRA at shift 3.
+    sigmas: [1.0, 0.933535, 0.750749, 0.392171, 0.0]
+training:
+  max_updates: 1000
+  learning_rate: 0.0001
+  microbatch: 4               # = local prompts: one generator forward/backward per step
+  precision: bf16
+  allow_tf32: true
+  grad_clip: 1.0
+  betas: [0.9, 0.99]
+evaluation:
+  every_updates: 100
+  manifest: ${PICKSCORE_EVAL_MANIFEST}
+  manifest_sha256: ${PICKSCORE_EVAL_SHA256}
+  height: 512
+  width: 512
+  seed: 42
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/sd35m_turbo_pond_pickscore
+  device: cuda
+  distributed: ddp
+  checkpoint_every: 250
+  log: jsonl
+provenance:
+  kind: pond_sd35m_turbo
+assets:
+  defaults:
+    PAPER_OUTPUT_ROOT: outputs
+  snapshots:
+    - env: SD3_MODEL
+      repo_id: stabilityai/stable-diffusion-3.5-medium
+      revision: b940f670f0eda2d07fbb75229e779da1ad11eb80
+    - env: SD3_TURBO
+      repo_id: tensorart/stable-diffusion-3.5-medium-turbo
+      revision: e89195b004b3fb37c1ca7c6be91ff0114b7ccf38
+      allow_patterns: [lora_sd3.5m_4steps.safetensors]
+    - env: PICKSCORE_MODEL
+      repo_id: yuvalkirstain/PickScore_v1
+      revision: a4e4367c6dfa7288a00c550414478f865b875800
+    - env: PICKSCORE_PROCESSOR
+      repo_id: laion/CLIP-ViT-H-14-laion2B-s32B-b79K
+      revision: 1c2b8495b28150b8a4922ee1c8edee224c284c0c
+  prompts:
+    - env: PICKSCORE_TRAIN_MANIFEST
+      sha_env: PICKSCORE_TRAIN_SHA256
+      url: https://raw.githubusercontent.com/yifan123/flow_grpo/879042cf5707f8b90daa98d147d7deac2317c5da/dataset/pickscore/train.txt
+      source_sha256: 2f425adcbb9a6d0feee7c6c448e1cb83a1f71deca9434b803907e2578eca837f
+      sha256: 25ec5eb3d187edc109f9191eb173e03c6cdeea41acd35486ece2ad494189c8b0
+      prefix: train
+      format: text
+    - env: PICKSCORE_EVAL_MANIFEST
+      sha_env: PICKSCORE_EVAL_SHA256
+      url: https://raw.githubusercontent.com/yifan123/flow_grpo/879042cf5707f8b90daa98d147d7deac2317c5da/dataset/pickscore/test.txt
+      source_sha256: d75c025fa451866e70f7e36243f7cdd93095523cb51f5f9651f2ce3236d20262
+      sha256: 23fa0857b1ee49097d94a5410db8944c3859dfddf54ca45e35491991de11e4e0
+      prefix: eval
+      format: text

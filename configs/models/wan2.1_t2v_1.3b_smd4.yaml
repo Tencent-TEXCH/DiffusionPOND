@@ -1,0 +1,21 @@
+# SMD 4-step Wan1.3B, merged with the official loader (BF16 base/delta/result).
+# Source: zjwfufu/SMD-Wan2.1-1.3B@89fc537a46ccf5e56ff8add6759b344328dbefe8
+# POND uses re-noising here, NOT the released SMD Euler ODE sampler.
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_1_3B_SMD4_CHECKPOINT}
+  revision: a6ddf11739832aedbef9d890a4f04de79faba3708bfa1a1e371f00285beb43b4
+  options:
+    rollout_mode: rcm
+    base_checkpoint: ${WAN_T2V_BASE_MODEL}
+    base_revision: null
+sampling:
+  steps: 4
+  guidance_scale: 1.0
+  options:
+    # Official raw nodes [1,23/33,13/33,1/11,0], shift=10, max_t=0.999.
+    # RF nodes [0.999,23/24,13/15,0.5,0]; angle=atan(t/(1-t)).
+    sigma_max: 999.0
+    rollout_mid_angles: [1.5273454314033659, 1.4181469983996315, 0.7853981633974483]
+evaluation:
+  sampling_steps: 4

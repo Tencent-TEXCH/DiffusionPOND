@@ -1,0 +1,32 @@
+# Integration example, not an accepted paper/benchmark configuration.
+# Reuse the distilled-Wan four-step/shift-five ODE sampler, final-step ReFL.
+extends: wan_t2v_nft.yaml
+name: wan-t2v-refl-integration
+algorithm:
+  name: refl
+  options:
+    reward_loss_scale: 1.0
+model:
+  options:
+    finetune:
+      mode: lora
+      rank: 64
+      alpha: 64
+      target_modules: [attn1.to_q, attn1.to_k, attn1.to_v, attn1.to_out.0, attn2.to_q, attn2.to_k, attn2.to_v, attn2.to_out.0]
+reward:
+  weights: {VQ: 0.0, MQ: 0.25, TA: 0.75}
+  options:
+    mq_grayscale: true
+    source_fps: 8.0
+sampling:
+  samples_per_prompt: 1
+  microbatch: 1
+  options:
+    train_timestep_pool: [3]
+    train_timestep_count: 1
+training:
+  microbatch: 1
+evaluation:
+  reward_fps: 2.0
+runtime:
+  output_dir: outputs/wan-t2v-refl-integration

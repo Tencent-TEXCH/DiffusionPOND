@@ -1,0 +1,11 @@
+# EMA=1 freezes the initial EMA weights for candidates and EMA evaluation.
+# EMA ablation of the formal OCR image experiment; rho remains 0.5.
+extends: ../../ocr_rho05.yaml
+name: image-sd35m-turbo-pond-ocr-rho05-n8-ema1-r32-2k
+algorithm:
+  options:
+    ema_decay: 1.0
+training:
+  max_updates: 2000
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/ablations/ema_ablation/ocr_rho05_ema1

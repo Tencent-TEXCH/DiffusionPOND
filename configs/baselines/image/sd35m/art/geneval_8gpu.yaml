@@ -1,0 +1,63 @@
+extends:
+- ../../../../paper/image/sd3_geneval_art.yaml
+- common.yaml
+name: image-sd35m-base-art-geneval-k24-r32-1k
+reward:
+  name: geneval
+  checkpoint: ${GENEVAL_MANIFEST}
+  revision: ${GENEVAL_MANIFEST_SHA256}
+  normalization: raw
+  weights:
+    geneval: 1.0
+  options:
+    worker_python: ${GENEVAL_PYTHON}
+    microbatch: 8
+    detector_microbatch: 8
+    color_workers: 0
+    startup_timeout: 300
+    request_timeout: 300
+data:
+  manifest: ${GENEVAL_TRAIN_MANIFEST}
+  sha256: ${GENEVAL_TRAIN_SHA256}
+  shuffle: true
+evaluation:
+  manifest: ${GENEVAL_EVAL_MANIFEST}
+  manifest_sha256: ${GENEVAL_EVAL_SHA256}
+runtime:
+  output_dir: outputs/image/sd35m/art/geneval_8gpu
+provenance:
+  kind: native_art_aligned_baseline
+  budget_basis: 1000 generator optimizer updates; native two-window ART; K24 global48
+    prompts
+  initialization: SD3.5-M base; no TensorArt adapter
+  comparison: NFT GenEval rerun optimizer/FP16/batch/budget; POND reward/data/LoRA;
+    ART ODE10 shift3 and online Euler40 at1024
+  reference_run: outputs/sd3_geneval_nft_ema_nokl_rerun_20261107/run
+assets:
+  defaults:
+    PAPER_OUTPUT_ROOT: outputs
+  snapshots:
+  - env: SD3_MODEL
+    repo_id: stabilityai/stable-diffusion-3.5-medium
+    revision: b940f670f0eda2d07fbb75229e779da1ad11eb80
+  - env: PICKSCORE_MODEL
+    repo_id: yuvalkirstain/PickScore_v1
+    revision: a4e4367c6dfa7288a00c550414478f865b875800
+  - env: PICKSCORE_PROCESSOR
+    repo_id: laion/CLIP-ViT-H-14-laion2B-s32B-b79K
+    revision: 1c2b8495b28150b8a4922ee1c8edee224c284c0c
+  prompts:
+  - env: GENEVAL_TRAIN_MANIFEST
+    sha_env: GENEVAL_TRAIN_SHA256
+    url: https://huggingface.co/datasets/vanzl/DiffusionART-Prompts/resolve/9d947fb510d67a8e5334ec1d8c7d8927f7658c08/sources/297ba37de16a-train_metadata.jsonl
+    source_sha256: 34ff787e05efab6fb0c54742f5357d7a850360835818e401a4e55de77f8c9923
+    sha256: ba30e2e37dc8fa3e144ad02a6d38536a4ef1b5f7542522008ecc1216641b5836
+    prefix: train
+    format: geneval
+  - env: GENEVAL_EVAL_MANIFEST
+    sha_env: GENEVAL_EVAL_SHA256
+    url: https://huggingface.co/datasets/vanzl/DiffusionART-Prompts/resolve/9d947fb510d67a8e5334ec1d8c7d8927f7658c08/sources/87e99bf218ad-test_metadata.jsonl
+    source_sha256: cec4b24b9fee7bac21c8f787054ecc8dc9ff831674037713a4cd35e0f0a74a28
+    sha256: c295cb7e2cd70cd2c1df7ee549e526f0bb37d2d05804ce3159ef7cdc84945e1b
+    prefix: eval
+    format: geneval

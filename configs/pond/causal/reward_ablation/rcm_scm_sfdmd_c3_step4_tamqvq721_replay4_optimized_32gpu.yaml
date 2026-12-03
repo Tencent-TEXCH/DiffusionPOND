@@ -1,0 +1,10 @@
+# c3 four-step exact replay baseline with TA:MQ:VQ = 7:2:1.
+extends: ../rcm_scm_sfdmd_c3_step4_mqta13_replay4_optimized_32gpu.yaml
+name: wan-causal-rcm-pond-c3-step4-tamqvq721-exactreplay4-optimized-32gpu
+reward:
+  weights:
+    TA: 7.0
+    MQ: 2.0
+    VQ: 1.0
+runtime:
+  output_dir: outputs/pond/causal/reward_ablation/rcm_scm_sfdmd_c3_step4_tamqvq721_replay4_optimized_32gpu_exactreplay

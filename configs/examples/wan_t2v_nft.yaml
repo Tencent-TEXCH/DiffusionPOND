@@ -1,0 +1,74 @@
+# Short Wan2.1 T2V integration recipe (rCM 1.3B four-step policy), not a paper profile.
+# Distilled-Wan sampler contract: four steps, shift five, CFG off; text-only UMT5.
+name: wan-t2v-nft-integration
+task: t2v
+seed: 42
+algorithm:
+  name: diffusionnft
+  options:
+    old_policy: {mode: slow-ema, rate: 0.00125, maximum: 0.6}
+    advantage_epsilon: 0.0001
+    loss: {nft_beta: 1.0, adv_clip_max: 5.0, adv_mode: all, eps: 0.00001}
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_TRANSFORMER}
+  revision: ${WAN_T2V_REVISION}
+  options:
+    base_checkpoint: ${WAN_T2V_BASE_MODEL}
+    base_revision: null
+    native_root: ${DANCEGRPO_ROOT}
+    finetune: {mode: full}
+    activation_checkpoint_policy: block
+    allow_tf32: false
+    ffmpeg: ffmpeg
+    ffprobe: ffprobe
+reward:
+  name: video_reward
+  checkpoint: ${VIDEO_REWARD_MODEL}
+  revision: ${VIDEO_REWARD_REVISION}
+  normalization: fixed
+  weights: {VQ: 0.5, MQ: 0.5, TA: 0.0}
+  options:
+    backbone: ${VIDEO_REWARD_BACKBONE}
+data:
+  manifest: ${WAN_T2V_TRAIN_MANIFEST}
+  sha256: ${WAN_T2V_TRAIN_SHA256}
+  shuffle: true
+sampling:
+  steps: 4
+  prompts_per_rollout: 8
+  samples_per_prompt: 8
+  microbatch: 4
+  guidance_scale: 1.0
+  height: 480
+  width: 832
+  frames: 81
+  fps: 16.0
+  options:
+    shift: 5.0
+    train_timestep_count: 4
+    train_timestep_pool: [0, 1, 2, 3]
+training:
+  max_updates: 4
+  learning_rate: 0.00001
+  microbatch: 2
+  precision: bf16
+  grad_clip: 1.0
+  weight_decay: 0.0001
+evaluation:
+  every_updates: 2
+  manifest: ${WAN_T2V_EVAL_MANIFEST}
+  manifest_sha256: ${WAN_T2V_EVAL_SHA256}
+  sampling_steps: 4
+  seed: 312
+  retain_all: true
+  fps: 16.0
+  reward_fps: 8.0
+runtime:
+  output_dir: outputs/wan-t2v-nft-integration
+  device: cuda
+  distributed: fsdp
+  checkpoint_every: 2
+  log: jsonl
+provenance:
+  kind: native_integration_example_not_paper_result

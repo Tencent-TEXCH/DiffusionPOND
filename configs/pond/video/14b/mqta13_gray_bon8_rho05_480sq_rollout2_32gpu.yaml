@@ -1,0 +1,24 @@
+# 14B POND on 32 GPUs: 32 global prompts, one prompt and 8 candidates per GPU.
+# Three changes from the 480x832 four-step base, all of them sampling cost:
+#   81x480x480 cuts the attention sequence from 32760 to 18900 tokens;
+#   a shared two-step rCM grid (middle angle 1.0, the [0,2,4] subset of the
+#   four-step one) halves every rollout, as in ../rollout_steps_ablation;
+#   microbatch 2 measured 0.8% faster than 1 at 480x832, and 4 gained nothing
+#   for 12 GiB more peak, so both rollout and score FM use 2.
+extends:
+- ../mqta13_gray_bon8_rho05_32gpu.yaml
+- ../../../models/wan2.1_t2v_14b_rcm4.yaml
+name: wan14b-t2v-pond-mqta13-gray-bon8-rho05-480sq-rollout2-32gpu
+algorithm:
+  options:
+    fake_score_microbatch: 2
+sampling:
+  steps: 2
+  width: 480
+  microbatch: 2
+  options:
+    rollout_mid_angles: [1.0]
+evaluation:
+  sampling_steps: 2
+runtime:
+  output_dir: outputs/pond/video/14b/mqta13_gray_bon8_rho05_480sq_rollout2_32gpu

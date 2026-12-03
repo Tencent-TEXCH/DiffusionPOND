@@ -1,0 +1,21 @@
+# POND, OCR reward. Requires the OCR worker bundle (docs/sd3-ocr.md).
+extends: sd35m_turbo_pickscore.yaml
+name: sd35m-turbo-pond-ocr
+reward:
+  name: ocr
+  checkpoint: ${OCR_MANIFEST}
+  revision: ${OCR_MANIFEST_SHA256}
+  normalization: raw
+  weights: {ocr: 1.0}
+  options:
+    microbatch: 8
+    error_policy: zero
+    cpu_threads: 16           # MKLDNN threads per rank's Paddle worker; omit for single-threaded
+data:
+  manifest: ${OCR_TRAIN_MANIFEST}
+  sha256: ${OCR_TRAIN_SHA256}
+evaluation:
+  manifest: ${OCR_EVAL_MANIFEST}
+  manifest_sha256: ${OCR_EVAL_SHA256}
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/sd35m_turbo_pond_ocr

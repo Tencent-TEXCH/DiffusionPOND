@@ -1,0 +1,10 @@
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-rollout4-replay4-mb2-random-32gpu
+algorithm:
+  options:
+    generator_replay_samples: 4
+    generator_renoise_time_strategy: random
+training:
+  microbatch: 2
+runtime:
+  output_dir: outputs/pond/video/replay_time_ablation/mqta13_gray_bon8_rho05_rollout4_replay4_mb2_random_32gpu

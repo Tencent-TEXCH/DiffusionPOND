@@ -1,0 +1,9 @@
+# Wan2.1 T2V 1.3B base policy (not distilled), converted with convert_wan from the
+# official native checkpoint. Add to an experiment's `extends` to select it.
+# ``name`` must match the experiment's: _merge replaces a model block wholesale
+# when the two names differ, so omitting it here would discard these keys.
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_1_3B_BASE_CHECKPOINT}
+  # SHA256 of the native source's diffusion_pytorch_model.safetensors.
+  revision: 96b6b242ca1c2f24e9d02cd6596066fab6d310e2d7538f33ae267cb18d957e8f

@@ -1,0 +1,12 @@
+# High-noise first two source nodes; eval retains the original four steps.
+extends: ../rcm_scm_sfdmd_c3_step4_mqta13_replay4_optimized_32gpu.yaml
+name: wan-causal-rcm-pond-c3-step2-eval4-mqta13-exactreplay4-optimized-32gpu
+sampling:
+  steps: 2
+  options:
+    mid_t: [0.9375]
+    eval_mid_t: [0.9375, 0.8333333333333334, 0.625]
+evaluation:
+  sampling_steps: 4
+runtime:
+  output_dir: outputs/pond/causal/rollout_steps_ablation/rcm_scm_sfdmd_c3_step2_eval4_mqta13_replay4_optimized_32gpu_exactreplay

@@ -1,0 +1,24 @@
+# Wan2.1 base ReFL: shared NFT/Fast grid and evaluation, final-step gradients.
+extends: common.yaml
+name: wan13b-native-multistep-refl-mqta13-gray
+algorithm:
+  name: refl
+  options:
+    reward_loss_scale: 1.0
+model:
+  options:
+    # Differentiable ReFL moves the VAE between CPU/GPU; no decode CUDA graph.
+    vae_cuda_graph: false
+sampling:
+  samples_per_prompt: 1
+  options:
+    train_timestep_pool: [15]
+    train_timestep_count: 1
+runtime:
+  output_dir: outputs/baselines/video/wan_t2v/multistep/refl/mqta13_gray
+provenance:
+  kind: native_wan13b_multistep_rl
+  reference: Shared native Wan NFT/Fast configuration; ReFL uses Euler ODE and final-step VJP.
+  budget_basis: 1000_generator_optimizer_updates
+  evaluation: eval16_every100_online_30steps_shift5_cfg6
+  reward: Logs MQ+3TA; loss uses -(0.25MQ+0.75TA) with reward_loss_scale=1.

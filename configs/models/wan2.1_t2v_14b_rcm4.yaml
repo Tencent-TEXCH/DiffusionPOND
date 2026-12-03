@@ -1,0 +1,18 @@
+# rCM-distilled Wan2.1 T2V 14B (four-step, 480p), converted with convert_rcm_wan.
+# Add to an experiment's `extends` to select this policy; the architecture comes
+# from the checkpoint's config.json.
+# ``name`` must match the experiment's: _merge replaces a model block wholesale
+# when the two names differ, so omitting it here would discard these keys.
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_14B_RCM4_CHECKPOINT}
+  # SHA256 of the source rCM_Wan2.1_T2V_14B_480p.pt.
+  revision: 68cfc511dcbbdcf4af0e5c806cb6e5fc068bd7f335e7c70721201199a5001967
+  options:
+    # Keeping gathered blocks after forward would hold a full FP32 14B copy (~56 GB) per rank.
+    fsdp_reshard_after_forward: true
+# 14B activations are ~4.4x the 1.3B ones per video: score FM backpropagates one
+# sample at a time (the loss is identical for any microbatch).
+algorithm:
+  options:
+    fake_score_microbatch: 1

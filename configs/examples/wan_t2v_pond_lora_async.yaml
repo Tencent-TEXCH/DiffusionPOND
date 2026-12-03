@@ -1,0 +1,5 @@
+# Compatibility alias; the canonical LoRA recipe now enables these optimizations.
+extends: wan_t2v_pond_lora.yaml
+name: wan-t2v-pond-lora-async
+runtime:
+  output_dir: outputs/wan-t2v-pond-lora-async

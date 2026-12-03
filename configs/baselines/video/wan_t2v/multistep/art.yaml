@@ -1,0 +1,47 @@
+extends: common.yaml
+name: wan13b-native-multistep-art-mqta13-gray
+algorithm:
+  name: diffusionart
+  options:
+    restore_zero_signal: true
+    covariance:
+      reduction: unbiased
+      direction_mode: historical
+      scale_mode: unit_normalized_covariance
+      guidance_gain: 1.0
+      zero_signal_mode: exact
+    loss:
+      loss_space: velocity_linear_sigma
+      direction_normalization: rms
+      mask_space: velocity
+      velocity_mask_metric: scheduler_reference_metric
+      corrective_mask_enabled: true
+      q2_reference_sde_noise_level: 0.8
+      q2_reference_kl_threshold: 1.0e-05
+sampling:
+  options:
+    train_timestep_pool:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    train_timestep_count: 9
+runtime:
+  output_dir: outputs/baselines/video/wan_t2v/multistep/art/mqta13_gray
+provenance:
+  kind: native_wan13b_art_aligned_baseline
+  reference: Hunyuan ART covariance, loss, two update windows and zero-signal restoration;
+    Wan base ODE rollout.
+  budget_basis: 1000 generator optimizer updates; two updates per rollout
+  evaluation: online, 30 steps, shift5, CFG6; eval16 every100

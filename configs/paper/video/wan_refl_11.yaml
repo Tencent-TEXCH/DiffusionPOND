@@ -1,0 +1,17 @@
+extends: wan_art_11.yaml
+name: paper-wan-refl-11
+algorithm:
+  name: refl
+  options:
+    reward_loss_scale: 1.0
+sampling:
+  samples_per_prompt: 1
+  microbatch: 1
+  options:
+    train_timestep_count: 1
+    train_timestep_pool: [3]
+training:
+  microbatch: 1
+runtime:
+  output_dir: ${PAPER_VIDEO_OUTPUT_ROOT}/wan-refl-11
+  checkpoint_every: 100

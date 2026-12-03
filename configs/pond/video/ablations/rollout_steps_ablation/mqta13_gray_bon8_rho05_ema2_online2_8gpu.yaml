@@ -1,0 +1,11 @@
+# Shared two-step rCM grid for EMA, online and eval; middle angle=1.0.
+extends: ../../mqta13_gray_bon8_rho05.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-ema2-online2-8gpu
+sampling:
+  steps: 2
+  options:
+    rollout_mid_angles: [1.0]
+evaluation:
+  sampling_steps: 2
+runtime:
+  output_dir: outputs/pond/video/rollout_steps_ablation/mqta13_gray_bon8_rho05_ema2_online2_8gpu

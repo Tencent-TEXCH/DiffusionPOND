@@ -1,0 +1,9 @@
+# 32 GPUs: 32 global prompts, one prompt and 8 candidates per GPU.
+# Example topology: 4 nodes x 8 GPUs; selected by the launcher.
+# Preserve per-GPU sampling/training microbatch and all algorithm settings.
+extends: nft.yaml
+name: wan13b-native-multistep-nft-mqta13-gray-32gpu
+sampling:
+  prompts_per_rollout: 32
+runtime:
+  output_dir: outputs/baselines/video/wan_t2v/multistep/nft/mqta13_gray_32gpu

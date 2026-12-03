@@ -1,0 +1,18 @@
+# Chunk-size=1 with matching dCM-init SF-DMD step4 initialization.
+# Use four rollout steps, four eval steps and exact trajectory replay=4.
+extends: ../rollout_steps_ablation/rcm_scm_sfdmd_c3_step2_eval4_mqta13_replay4_optimized_32gpu.yaml
+name: wan-causal-rcm-dcm-pond-c1-step4-mqta13-exactreplay4-optimized-32gpu
+model:
+  checkpoint: ${WAN_CAUSAL_C1_CHECKPOINT}
+  options:
+    first_chunk_t: 1
+    chunk_t: 1
+    activation_checkpoint_policy: block
+sampling:
+  steps: 4
+  options:
+    mid_t: [0.9375, 0.8333333333333334, 0.625]
+runtime:
+  output_dir: outputs/pond/causal/chunk_size_ablation/rcm_dcm_sfdmd_c1_step4_mqta13_replay4_optimized_32gpu_exactreplay_block_sharedkv
+provenance:
+  notes: Causal_rCM_Wan2.1_T2V_1.3B_480p_TF-dCM-init_SF-DMD_c1-1_step4.pt; c1-1; four rollout steps, four-step eval, exact trajectory replay=4.

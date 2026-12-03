@@ -1,0 +1,14 @@
+extends: hunyuan_art_721.yaml
+name: paper-hunyuan-nft-ema-721
+algorithm:
+  name: diffusionnft
+  options:
+    old_policy: {mode: slow-ema, rate: 0.00125, maximum: 0.6}
+    advantage_epsilon: 0.0001
+    loss: {nft_beta: 1.0, adv_clip_max: 5.0, adv_mode: all, eps: 0.00001}
+sampling:
+  options:
+    train_timestep_pool: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+runtime:
+  output_dir: ${PAPER_VIDEO_OUTPUT_ROOT}/hunyuan-nft-ema-721
+  checkpoint_every: 100

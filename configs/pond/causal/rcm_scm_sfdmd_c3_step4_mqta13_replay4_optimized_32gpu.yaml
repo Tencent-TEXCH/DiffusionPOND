@@ -1,0 +1,12 @@
+# 32 GPUs: four exact noisy-input trajectory replays per prompt.
+# Launch with train_optimized_causal_pond.sh to enable POND_OPTIMIZE=1.
+extends: rcm_scm_sfdmd_c3_step4_mqta13_optimized.yaml
+name: wan-causal-rcm-pond-mqta13-gray-bon8-rho05-exactreplay4-optimized-32gpu
+algorithm:
+  options:
+    generator_replay_samples: 4
+sampling:
+  prompts_per_rollout: 32
+  microbatch: 4
+runtime:
+  output_dir: outputs/pond/causal/rcm_scm_sfdmd_c3_step4_mqta13_replay4_optimized_32gpu_exactreplay

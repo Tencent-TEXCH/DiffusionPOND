@@ -1,0 +1,9 @@
+# Same 32-GPU baseline, with two fake-score updates per generator update.
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-fake-steps2-32gpu
+algorithm:
+  options:
+    fake_steps: 2
+    online_samples_per_prompt: 2  # online buffer size, independent of score updates
+runtime:
+  output_dir: outputs/pond/video/fake_steps_ablation/mqta13_gray_bon8_rho05_fake_steps2_32gpu

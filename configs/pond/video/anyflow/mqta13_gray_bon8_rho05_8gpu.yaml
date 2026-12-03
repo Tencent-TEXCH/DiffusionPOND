@@ -1,0 +1,123 @@
+name: wan-anyflow13b-pond-mqta13-gray-bon8-rho05-8gpu
+task: t2v
+seed: 240925
+algorithm:
+  name: pond
+  options:
+    bon_n: 8
+    fake_steps: 4
+    online_samples_per_prompt: 4
+    bon_top_k: 1
+    worst_bottom_k: 1
+    fake_worst_mix_ratio: 0.5
+    ema_decay: 0.98
+    fake_lr: 0.0001
+    fake_grad_clip: 1.0
+    score_time_shift: 5.0
+    reward_group_normalization: true
+    cfg_scale: 0.0
+    rollout_early_exit: false
+    generator_warmup_steps: 0
+    fake_score_microbatch: 2
+    evaluation_weights: online
+    score_lora:
+      rank: 64
+      alpha: 64
+      target_modules:
+      - attn1.to_q
+      - attn1.to_k
+      - attn1.to_v
+      - attn1.to_out.0
+      - attn2.to_q
+      - attn2.to_k
+      - attn2.to_v
+      - attn2.to_out.0
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_1_3B_ANYFLOW_CHECKPOINT}
+  revision: 2b6fee76a341e425da9f916f78ca0b5376ad4d4eaf8dbb341fb92f960a40ba26
+  options:
+    base_checkpoint: ${WAN_T2V_BASE_MODEL}
+    base_revision: null
+    native_root: ${DANCEGRPO_ROOT}
+    finetune:
+      mode: lora
+      rank: 64
+      alpha: 64
+      target_modules:
+      - attn1.to_q
+      - attn1.to_k
+      - attn1.to_v
+      - attn1.to_out.0
+      - attn2.to_q
+      - attn2.to_k
+      - attn2.to_v
+      - attn2.to_out.0
+    allow_tf32: false
+    ffmpeg: ffmpeg
+    ffprobe: ffprobe
+    attention_backend: fa3
+    compile: true
+    activation_checkpoint_policy: attention
+    vae_cuda_graph: true
+    async_reward: true
+    fsdp_reshard_after_forward: false
+    rollout_mode: anyflow
+reward:
+  name: video_reward
+  checkpoint: ${VIDEO_REWARD_MODEL}
+  revision: ${VIDEO_REWARD_REVISION}
+  normalization: fixed
+  weights:
+    VQ: 0.0
+    MQ: 1.0
+    TA: 3.0
+  options:
+    backbone: ${VIDEO_REWARD_BACKBONE}
+    mq_grayscale: true
+    source_fps: 8.0
+data:
+  manifest: ${WAN_T2V_TRAIN_MANIFEST}
+  sha256: ${WAN_T2V_TRAIN_SHA256}
+  shuffle: true
+sampling:
+  steps: 4
+  prompts_per_rollout: 8
+  samples_per_prompt: 8
+  microbatch: 1
+  guidance_scale: 1.0
+  height: 480
+  width: 832
+  frames: 81
+  fps: 16.0
+  options:
+    shift: 5.0
+training:
+  max_updates: 1000
+  learning_rate: 0.0001
+  microbatch: 1
+  precision: bf16
+  grad_clip: 1.0
+  betas:
+  - 0.9
+  - 0.99
+evaluation:
+  every_updates: 100
+  manifest: ${WAN_T2V_EVAL_MANIFEST}
+  manifest_sha256: ${WAN_T2V_EVAL_SHA256}
+  sampling_steps: 4
+  seed: 312
+  retain_all: true
+  fps: 16.0
+  reward_fps: 2.0
+runtime:
+  output_dir: outputs/pond/video/anyflow/mqta13_gray_bon8_rho05_8gpu
+  device: cuda
+  distributed: fsdp
+  checkpoint_every: 100
+  log: jsonl
+provenance:
+  kind: anyflow_pond
+  reference: NVlabs/AnyFlow bf9195a checkpoint; target-zero clean prediction with
+    rCM-style re-noising
+  notes: Replay re-noises the preceding clean at the last input node. Score queries keep target=source.

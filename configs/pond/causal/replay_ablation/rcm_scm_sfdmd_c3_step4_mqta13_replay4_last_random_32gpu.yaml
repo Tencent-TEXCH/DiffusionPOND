@@ -1,0 +1,8 @@
+extends: ../rcm_scm_sfdmd_c3_step4_mqta13_replay4_optimized_32gpu.yaml
+name: wan-causal-c3-step4-mqta13-replay4-last-random-32gpu
+algorithm:
+  options:
+    generator_renoise_time_strategy: last
+    generator_replay_noise_strategy: random
+runtime:
+  output_dir: outputs/pond/causal/replay_ablation/rcm_scm_sfdmd_c3_step4_mqta13_replay4_last_random_32gpu

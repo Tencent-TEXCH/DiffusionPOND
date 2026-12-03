@@ -1,0 +1,11 @@
+extends: mqta13_gray_bon8_rho05_rollout4_replay1_mb2_32gpu_flowmap.yaml
+name: wan-anyflow13b-pond-mqta13-gray-bon8-rho05-rollout4-replay4-mb2-32gpu-flowmap
+algorithm:
+  options:
+    generator_replay_samples: 4
+evaluation:
+  shift: 5.0
+runtime:
+  output_dir: outputs/pond/video/anyflow/mqta13_gray_bon8_rho05_rollout4_replay4_mb2_32gpu_flowmap
+provenance:
+  notes: Frozen AnyFlow delta_embedder. Four-step shift-5 flow map for training and evaluation. Replay all four cached online clean endpoints at sigma 0.625.

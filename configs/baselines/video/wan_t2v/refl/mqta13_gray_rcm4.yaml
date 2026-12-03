@@ -1,0 +1,103 @@
+# 8 GPUs: global 8 prompts. ReFL K=1; only the last rCM step has gradients.
+name: wan-t2v-refl-mqta13-gray-rcm4
+task: t2v
+seed: 240925
+algorithm:
+  name: refl
+  options:
+    reward_loss_scale: 1.0
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_TRANSFORMER}
+  revision: ${WAN_T2V_REVISION}
+  options:
+    base_checkpoint: ${WAN_T2V_BASE_MODEL}
+    base_revision: null
+    native_root: ${DANCEGRPO_ROOT}
+    finetune:
+      mode: lora
+      rank: 64
+      alpha: 64
+      target_modules:
+      - attn1.to_q
+      - attn1.to_k
+      - attn1.to_v
+      - attn1.to_out.0
+      - attn2.to_q
+      - attn2.to_k
+      - attn2.to_v
+      - attn2.to_out.0
+    allow_tf32: false
+    ffmpeg: ffmpeg
+    ffprobe: ffprobe
+    attention_backend: fa3
+    compile: true
+    activation_checkpoint_policy: attention
+    vae_cuda_graph: false
+    fsdp_reshard_after_forward: false
+    rollout_mode: rcm
+reward:
+  name: video_reward
+  checkpoint: ${VIDEO_REWARD_MODEL}
+  revision: ${VIDEO_REWARD_REVISION}
+  normalization: fixed
+  weights:
+    VQ: 0.0
+    MQ: 1.0
+    TA: 3.0
+  options:
+    backbone: ${VIDEO_REWARD_BACKBONE}
+    mq_grayscale: true
+    source_fps: 8.0
+data:
+  manifest: ${WAN_T2V_TRAIN_MANIFEST}
+  sha256: ${WAN_T2V_TRAIN_SHA256}
+  shuffle: true
+sampling:
+  steps: 4
+  prompts_per_rollout: 8
+  samples_per_prompt: 1
+  microbatch: 1
+  guidance_scale: 1.0
+  height: 480
+  width: 832
+  frames: 81
+  fps: 16.0
+  options:
+    sigma_max: 1600.0
+    rollout_mid_angles:
+    - 1.3
+    - 1.0
+    - 0.6
+    train_timestep_count: 1
+    train_timestep_pool:
+    - 3
+training:
+  max_updates: 1000
+  learning_rate: 0.0001
+  microbatch: 1
+  precision: bf16
+  grad_clip: 1.0
+  betas:
+  - 0.9
+  - 0.99
+evaluation:
+  every_updates: 100
+  manifest: ${WAN_T2V_EVAL_MANIFEST}
+  manifest_sha256: ${WAN_T2V_EVAL_SHA256}
+  sampling_steps: 4
+  seed: 312
+  retain_all: true
+  fps: 16.0
+  reward_fps: 2.0
+runtime:
+  output_dir: outputs/video/wan_t2v/refl/mqta13_gray_rcm4
+  device: cuda
+  distributed: fsdp
+  checkpoint_every: 100
+  log: jsonl
+provenance:
+  kind: pond_aligned_refl_baseline
+  notes: 8 GPUs, one prompt per GPU; rCM 4-step rollout/eval, K=1, final-step ReFL.
+    Report MQ+3TA; loss uses convex .25MQ+.75TA with reward_loss_scale=1. Continuous
+    RGB VJP; reported rewards use shared MP4 path.

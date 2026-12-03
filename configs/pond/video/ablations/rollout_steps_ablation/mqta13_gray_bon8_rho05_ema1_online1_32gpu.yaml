@@ -1,0 +1,14 @@
+# Shared one-step rCM rollout/eval; replay draws fresh initial noise.
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-ema1-online1-32gpu
+algorithm:
+  options:
+    generator_replay_samples: 1
+sampling:
+  steps: 1
+  options:
+    rollout_mid_angles: []
+evaluation:
+  sampling_steps: 1
+runtime:
+  output_dir: outputs/pond/video/rollout_steps_ablation/mqta13_gray_bon8_rho05_ema1_online1_32gpu

@@ -1,0 +1,8 @@
+# 32-GPU rho ablation; all other settings inherit the 32-GPU base.
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho0-32gpu
+algorithm:
+  options:
+    fake_worst_mix_ratio: 0.0
+runtime:
+  output_dir: outputs/pond/video/rho_ablation/mqta13_gray_bon8_rho0_32gpu

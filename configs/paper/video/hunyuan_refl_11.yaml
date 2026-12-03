@@ -1,0 +1,19 @@
+extends: hunyuan_art_721.yaml
+name: paper-hunyuan-refl-11
+algorithm:
+  name: refl
+  options:
+    reward_loss_scale: 1.0
+reward:
+  weights: {VQ: 0.5, MQ: 0.5, TA: 0.0}
+sampling:
+  microbatch: 1
+  samples_per_prompt: 1
+  options:
+    train_timestep_count: 1
+    train_timestep_pool: [15]
+training:
+  microbatch: 1
+runtime:
+  output_dir: ${PAPER_VIDEO_OUTPUT_ROOT}/hunyuan-refl-11
+  checkpoint_every: 100

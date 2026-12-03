@@ -1,0 +1,7 @@
+# Runnable bounded reference, NOT the unresolved plotted long-run horizon.
+extends: hunyuan_fast_11.yaml
+name: paper-cover-hunyuan-fast-11-long-reference
+training:
+  max_updates: 400
+runtime:
+  output_dir: ${PAPER_VIDEO_OUTPUT_ROOT}/cover-hunyuan-fast-11-long-reference

@@ -1,0 +1,15 @@
+# Flow-GRPO-Fast on Wan2.1 T2V: one shared SDE position from the first three.
+extends: wan_t2v_nft.yaml
+name: wan-t2v-fast-integration
+algorithm:
+  name: flow_grpo_fast
+  options:
+    advantage_epsilon: 0.0001
+    loss: {ratio_clip: 0.00001, advantage_clip: 5.0}
+sampling:
+  options:
+    noise_level: 0.8
+    train_timestep_count: 1
+    train_timestep_pool: [0, 1, 2]
+runtime:
+  output_dir: outputs/wan-t2v-fast-integration

@@ -1,0 +1,10 @@
+# N=K=16; inherits the standard 32-GPU base (uniform top1/bottom1).
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon16-rho05-32gpu
+algorithm:
+  options:
+    bon_n: 16
+sampling:
+  samples_per_prompt: 16
+runtime:
+  output_dir: outputs/pond/video/N_ablation/mqta13_gray_bon16_rho05_32gpu

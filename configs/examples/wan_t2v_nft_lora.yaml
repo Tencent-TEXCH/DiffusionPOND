@@ -1,0 +1,24 @@
+# Wan2.1 T2V LoRA on 8x H200: validated FA3 + compile + selective checkpointing.
+extends: wan_t2v_nft.yaml
+name: wan-t2v-nft-lora-integration
+model:
+  options:
+    attention_backend: fa3
+    compile: true
+    activation_checkpoint_policy: attention
+    vae_cuda_graph: true
+    finetune:
+      mode: lora
+      rank: 32
+      alpha: 64
+      target_modules: [attn1.to_q, attn1.to_k, attn1.to_v, attn1.to_out.0,
+                       attn2.to_q, attn2.to_k, attn2.to_v, attn2.to_out.0]
+reward:
+  options:
+    mq_grayscale: false
+sampling:
+  microbatch: 1
+training:
+  microbatch: 1
+runtime:
+  output_dir: outputs/wan-t2v-nft-lora-integration

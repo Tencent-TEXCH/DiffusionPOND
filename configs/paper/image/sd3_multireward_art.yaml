@@ -1,0 +1,77 @@
+# Archived joint-four recipe, with explicitly approved public scalar semantics.
+extends: ["../../examples/sd3_multireward.yaml","../geneval-assets.yaml"]
+name: paper-sd3_multireward_art-candidate
+seed: 42
+algorithm:
+  name: diffusionart
+  options:
+    updates_per_rollout: 2
+    restore_zero_signal: false
+    multi_reward_advantage:
+      weights: {geneval: 0.25, pickscore: 0.25, clipscore: 0.25, hpsv2: 0.25}
+      score_space: fixed_normalized
+      eps: 0.0001
+      renormalize_combined: false
+    covariance:
+      reduction: unbiased
+      direction_mode: historical
+      scale_mode: unit_normalized_covariance
+      guidance_gain: 1.0
+      zero_signal_mode: exact
+    loss:
+      loss_space: velocity_linear_sigma
+      direction_normalization: rms
+      mask_space: velocity
+      velocity_mask_metric: scheduler_reference_metric
+      corrective_mask_enabled: true
+      q2_reference_sde_noise_level: 0.8
+      q2_reference_kl_threshold: 0.00001
+model:
+  name: sd3
+  checkpoint: ${SD3_MODEL}
+  revision: b940f670f0eda2d07fbb75229e779da1ad11eb80
+  options:
+    gradient_checkpointing: false
+data:
+  manifest: ${GENEVAL_TRAIN_MANIFEST}
+  sha256: ${GENEVAL_TRAIN_SHA256}
+  shuffle: true
+sampling:
+  steps: 10
+  prompts_per_rollout: 48
+  samples_per_prompt: 24
+  microbatch: 9
+  guidance_scale: 1.0
+  height: 512
+  width: 512
+  frames: 1
+  options:
+    shift: 3.0
+    train_timesteps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+training:
+  max_updates: 1000
+  learning_rate: 0.0003
+  microbatch: 9
+  precision: fp16
+  allow_tf32: true
+  grad_clip: 1.0
+  optimizer: adamw
+  weight_decay: 0.0001
+  betas: [0.9, 0.999]
+  epsilon: 1.0e-08
+evaluation:
+  every_updates: 50
+  at_updates: []
+  manifest: ${GENEVAL_EVAL_MANIFEST}
+  manifest_sha256: ${GENEVAL_EVAL_SHA256}
+  sampling_steps: 40
+  height: 512
+  width: 512
+  seed: 42
+runtime:
+  log: wandb
+  output_dir: ${PAPER_OUTPUT_ROOT}/sd3_multireward_art
+  device: cuda
+  distributed: ddp
+  checkpoint_every: 200
+  checkpoint_at_updates: [1000]

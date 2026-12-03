@@ -1,0 +1,13 @@
+# Wan2.1 T2V 14B base policy (not distilled), converted with convert_wan from the
+# official native checkpoint. Add to an experiment's `extends` to select it; the
+# architecture comes from the checkpoint's config.json.
+# ``name`` must match the experiment's: _merge replaces a model block wholesale
+# when the two names differ, so omitting it here would discard these keys.
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_14B_BASE_CHECKPOINT}
+  # One SHA256 over the native source's shard index and all six shards.
+  revision: 88ebdc5630676ced8e4f6724af3578ff453a1e82b5960c267600663c1254f986
+  options:
+    # Keeping gathered blocks after forward would hold a full FP32 14B copy (~57 GB) per rank.
+    fsdp_reshard_after_forward: true

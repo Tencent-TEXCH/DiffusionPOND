@@ -1,0 +1,7 @@
+# C08: compilation follows configuration; POND_OPTIMIZE selects the optional bundle.
+extends: rcm_scm_sfdmd_c3_step4_mqta13.yaml
+model:
+  options:
+    compile: true
+sampling:
+  microbatch: 4

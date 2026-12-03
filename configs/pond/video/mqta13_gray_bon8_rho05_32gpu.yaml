@@ -1,0 +1,9 @@
+# 32 GPUs: 32 global prompts, one prompt and 8 candidates per GPU.
+# Example topology: 4 nodes x 8 GPUs. GPU count is selected by the launcher.
+# Inherits rho=0.5, EMA=0.98 and all other settings from the 8-GPU base.
+extends: mqta13_gray_bon8_rho05.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-32gpu
+sampling:
+  prompts_per_rollout: 32
+runtime:
+  output_dir: outputs/pond/video/mqta13_gray_bon8_rho05_32gpu

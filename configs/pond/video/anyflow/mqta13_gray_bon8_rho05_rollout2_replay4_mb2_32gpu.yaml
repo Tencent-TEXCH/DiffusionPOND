@@ -1,0 +1,14 @@
+# 32 GPUs: one prompt per GPU; match the RCM two-step/replay4/mb2 recipe.
+# AnyFlow predicts target=0 at every step, then re-noises on [1, 0.625, 0].
+# Replay uses the first step’s clean, re-noises at 0.625, and backprops to target=0.
+extends: mqta13_gray_bon8_rho05_rollout2_8gpu.yaml
+name: wan-anyflow13b-pond-mqta13-gray-bon8-rho05-rollout2-replay4-mb2-32gpu
+algorithm:
+  options:
+    generator_replay_samples: 4
+sampling:
+  prompts_per_rollout: 32
+training:
+  microbatch: 2
+runtime:
+  output_dir: outputs/pond/video/anyflow/mqta13_gray_bon8_rho05_rollout2_replay4_mb2_32gpu

@@ -1,0 +1,10 @@
+# c1 four-step exact replay baseline; only reward weights change to TA:MQ:VQ=7:2:1.
+extends: ../chunk_size_ablation/rcm_dcm_sfdmd_c1_step4_mqta13_replay4_optimized_32gpu.yaml
+name: wan-causal-rcm-dcm-pond-c1-step4-tamqvq721-exactreplay4-optimized-32gpu
+reward:
+  weights:
+    TA: 7.0
+    MQ: 2.0
+    VQ: 1.0
+runtime:
+  output_dir: outputs/pond/causal/reward_ablation/rcm_dcm_sfdmd_c1_step4_tamqvq721_replay4_optimized_32gpu_exactreplay_block_sharedkv

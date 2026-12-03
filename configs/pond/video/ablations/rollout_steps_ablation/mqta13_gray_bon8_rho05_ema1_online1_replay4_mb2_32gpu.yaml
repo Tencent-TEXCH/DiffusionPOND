@@ -1,0 +1,10 @@
+# Four replays averaged into one generator update, matching the two-step ablation.
+extends: mqta13_gray_bon8_rho05_ema1_online1_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-ema1-online1-replay4-mb2-32gpu
+algorithm:
+  options:
+    generator_replay_samples: 4
+training:
+  microbatch: 2
+runtime:
+  output_dir: outputs/pond/video/rollout_steps_ablation/mqta13_gray_bon8_rho05_ema1_online1_replay4_mb2_32gpu

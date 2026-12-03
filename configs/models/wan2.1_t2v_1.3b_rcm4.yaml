@@ -1,0 +1,10 @@
+# rCM-distilled Wan2.1 T2V 1.3B (four-step, 480p), converted with convert_rcm_wan.
+# Add to an experiment's `extends` to select this policy; the architecture comes
+# from the checkpoint's config.json.
+# ``name`` must match the experiment's: _merge replaces a model block wholesale
+# when the two names differ, so omitting it here would discard these keys.
+model:
+  name: wan_t2v
+  checkpoint: ${WAN_T2V_1_3B_RCM4_CHECKPOINT}
+  # SHA256 of the source rCM_Wan2.1_T2V_1.3B_480p.pt.
+  revision: 3baa20e8e64c7f1ee6e4a377f5a04b8e4d193e0a1a1241814879a004fd77370a

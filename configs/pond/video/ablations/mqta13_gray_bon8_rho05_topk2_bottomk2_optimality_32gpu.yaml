@@ -1,0 +1,10 @@
+# 32-GPU base with Optimality Reward weighting for both selected sets.
+extends: ../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-topk2-bottomk2-optimality-32gpu
+algorithm:
+  options:
+    bon_top_k: 2
+    worst_bottom_k: 2
+    optimality_reward_weighting: true
+runtime:
+  output_dir: outputs/pond/video/mqta13_gray_bon8_rho05_topk2_bottomk2_optimality_32gpu

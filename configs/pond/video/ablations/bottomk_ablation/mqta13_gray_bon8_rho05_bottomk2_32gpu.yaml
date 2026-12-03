@@ -1,0 +1,8 @@
+# Change only bottomk; retain uniform weighting and the opposite k=1.
+extends: ../../mqta13_gray_bon8_rho05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-bottomk2-32gpu
+algorithm:
+  options:
+    worst_bottom_k: 2
+runtime:
+  output_dir: outputs/pond/video/bottomk_ablation/mqta13_gray_bon8_rho05_bottomk2_32gpu

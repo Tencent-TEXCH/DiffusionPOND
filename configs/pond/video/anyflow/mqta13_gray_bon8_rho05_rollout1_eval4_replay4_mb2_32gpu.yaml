@@ -1,0 +1,13 @@
+extends: mqta13_gray_bon8_rho05_rollout2_replay4_mb2_32gpu.yaml
+name: wan-anyflow13b-pond-mqta13-gray-bon8-rho05-rollout1-eval4-replay4-mb2-32gpu
+sampling:
+  steps: 1
+  options:
+    sigmas: [1.0, 0.0]
+evaluation:
+  sampling_steps: 4
+  shift: 5.0
+runtime:
+  output_dir: outputs/pond/video/anyflow/mqta13_gray_bon8_rho05_rollout1_eval4_replay4_mb2_32gpu
+provenance:
+  notes: Each of the four trajectory replays starts from fresh Gaussian noise at t=1.

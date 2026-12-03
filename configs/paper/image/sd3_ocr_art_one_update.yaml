@@ -1,0 +1,9 @@
+# OCR restoration ablation candidate; not certified historical reproduction.
+extends: ["sd3_ocr_art.yaml","../ocr-assets.yaml"]
+name: paper-sd3_ocr_art_one_update-candidate
+algorithm:
+  options:
+    updates_per_rollout: 1
+runtime:
+  log: wandb
+  output_dir: ${PAPER_OUTPUT_ROOT}/sd3_ocr_art_one_update

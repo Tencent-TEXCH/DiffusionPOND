@@ -1,0 +1,67 @@
+# Shared overrides; compose after a reward-specific POND base.
+seed: 42
+algorithm:
+  options:
+    bon_n: 8
+    bon_top_k: 1
+    worst_bottom_k: 1
+    fake_steps: 4
+    online_samples_per_prompt: 4  # online buffer size, independent of score updates
+    ema_decay: 0.99
+    evaluation_weights: ema
+    fake_lr: 0.0001
+    fake_grad_clip: 1.0
+    score_time_shift: 3.0
+    reward_group_normalization: true
+    cfg_scale: 0.0
+    rollout_early_exit: false
+    generator_warmup_steps: 0
+    fake_score_microbatch: 12  # 8 GPUs: 6 online + 6 bottom samples at rho=0.5
+    sample_log: true
+    score_lora:
+      rank: 64
+      alpha: 64
+model:
+  options:
+    gradient_checkpointing: true
+    decode_microbatch: 8
+    finetune:
+      mode: lora
+      rank: 32
+      alpha: 64
+reward:
+  options:
+    microbatch: 8
+sampling:
+  steps: 4
+  prompts_per_rollout: 48
+  samples_per_prompt: 8
+  microbatch: 16  # 48 candidates per rank, three chunks
+  guidance_scale: 1
+  height: 512
+  width: 512
+  options:
+    sigmas: [1.0, 0.933535, 0.750749, 0.392171, 0.0]
+training:
+  max_updates: 5000
+  learning_rate: 0.0001
+  microbatch: 6  # 48 global prompts / 8 GPUs; one generator backward
+  precision: bf16
+  allow_tf32: true
+  grad_clip: 1.0
+  betas: [0.9, 0.99]
+evaluation:
+  every_updates: 250
+  at_updates: []
+  sampling_steps: 4
+  height: 1024
+  width: 1024
+  seed: 42
+  retain_all: true
+runtime:
+  device: cuda
+  distributed: ddp
+  checkpoint_every: 250
+  checkpoint_at_updates: []
+  checkpoint_keep: null
+  log: jsonl

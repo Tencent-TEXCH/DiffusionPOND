@@ -1,0 +1,27 @@
+extends: common.yaml
+name: wan13b-native-multistep-fast-mqta13-gray
+algorithm:
+  name: flow_grpo_fast
+  options:
+    advantage_epsilon: 0.0001
+    loss:
+      ratio_clip: 1.0e-05
+      advantage_clip: 5.0
+sampling:
+  options:
+    train_timestep_pool:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    train_timestep_count: 2
+    noise_level: 0.8
+runtime:
+  output_dir: outputs/baselines/video/wan_t2v/multistep/fast/mqta13_gray
+provenance:
+  kind: native_wan13b_multistep_rl
+  reference: Hunyuan multi-step NFT/Fast sampling; Wan CFG disabled during training.
+  budget_basis: 1000_generator_optimizer_updates
+  evaluation: eval16_every100_online_30steps_shift5_cfg6

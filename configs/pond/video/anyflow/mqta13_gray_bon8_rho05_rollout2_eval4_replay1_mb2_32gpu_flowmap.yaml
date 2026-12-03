@@ -1,0 +1,21 @@
+# Both generator and score optimizers contain only attention LoRA; the AnyFlow delta_embedder stays frozen.
+extends: mqta13_gray_bon8_rho05_rollout2_replay4_mb2_32gpu.yaml
+name: wan-anyflow13b-pond-mqta13-gray-bon8-rho05-rollout2-eval4-replay1-mb2-32gpu-flowmap
+model:
+  options:
+    anyflow_sampler: flowmap
+algorithm:
+  options:
+    generator_replay_samples: 1
+sampling:
+  options:
+    # Raw times [1, 0.75, 0] transformed by the four-step reference shift=5.
+    sigmas: [1.0, 0.9375, 0.0]
+evaluation:
+  sampling_steps: 4
+  shift: 5.0
+runtime:
+  output_dir: outputs/pond/video/anyflow/mqta13_gray_bon8_rho05_rollout2_eval4_replay1_mb2_32gpu_flowmap
+provenance:
+  reference: NVlabs/AnyFlow bf9195a checkpoint; two-step flow-map rollout and four-step flow-map evaluation
+  notes: Frozen target-time embedder. Model sigma nodes [1, 0.9375, 0]; replay the cached clean endpoint at sigma 0.9375. Evaluation uses the original shift-5 grid.

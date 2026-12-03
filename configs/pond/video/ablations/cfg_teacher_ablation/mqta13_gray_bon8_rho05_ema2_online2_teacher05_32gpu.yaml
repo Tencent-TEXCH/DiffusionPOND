@@ -1,0 +1,11 @@
+# Same frozen Wan base teacher (CFG=5, loss weight=0.5), shared 2/2 rollout.
+extends: mqta13_gray_bon8_rho05_teacher05_32gpu.yaml
+name: wan-t2v-pond-mqta13-gray-bon8-rho05-ema2-online2-teacher05-32gpu
+sampling:
+  steps: 2
+  options:
+    rollout_mid_angles: [1.0]
+evaluation:
+  sampling_steps: 2
+runtime:
+  output_dir: outputs/pond/video/cfg_teacher_ablation/mqta13_gray_bon8_rho05_ema2_online2_teacher05_32gpu

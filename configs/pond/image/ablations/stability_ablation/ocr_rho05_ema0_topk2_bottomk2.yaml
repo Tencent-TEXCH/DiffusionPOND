@@ -1,0 +1,11 @@
+# Stability ablation: top-k=bottom-k=2; retain the source rho/EMA setting.
+extends: ../ema_ablation/ocr_rho05_ema0.yaml
+name: image-sd35m-turbo-pond-ocr-rho05-n8-ema0-r32-topk2-bottomk2-2k
+algorithm:
+  options:
+    bon_top_k: 2
+    worst_bottom_k: 2
+training:
+  max_updates: 2000
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/ablations/stability_ablation/ocr_rho05_ema0_topk2_bottomk2

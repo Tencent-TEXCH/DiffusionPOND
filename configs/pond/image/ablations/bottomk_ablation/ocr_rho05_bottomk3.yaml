@@ -1,0 +1,10 @@
+# Independent bottomk ablation; the other selection count remains 1.
+extends: ../../ocr_rho05.yaml
+name: image-sd35m-turbo-pond-ocr-rho05-n8-ema099-r32-bottomk3-2k
+algorithm:
+  options:
+    worst_bottom_k: 3
+training:
+  max_updates: 2000
+runtime:
+  output_dir: ${PAPER_OUTPUT_ROOT}/pond/image/ablations/bottomk_ablation/ocr_rho05_bottomk3
