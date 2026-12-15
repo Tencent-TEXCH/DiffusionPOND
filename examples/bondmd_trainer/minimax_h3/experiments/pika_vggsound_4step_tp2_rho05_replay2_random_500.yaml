@@ -1,0 +1,48 @@
+defaults:
+- /bondmd_h3
+- _self_
+model_root: /path/to/MiniMax-H3
+pika_root: /path/to/Pika-H3-Flex/fl2va
+dataset_root: /path/to/vggsound-parquet
+output_root: /path/to/outputs/pika_vggsound_4step_replay2_random/train
+reward_endpoint: http://127.0.0.1:8123
+sampling:
+  num_inference_steps: 4
+  base_schedule:
+  - 1.0
+  - 0.75
+  - 0.5
+  - 0.25
+  - 0.0
+actor_rollout_ref:
+  actor:
+    diffusion_loss:
+      clip_ratio: 1.0e-05
+      mix_beta: 0.1
+      ref_kl_coef: 0.0001
+  ref:
+    log_prob_micro_batch_size_per_gpu: 16
+  rollout:
+    log_prob_micro_batch_size_per_gpu: 16
+  model:
+    bondmd:
+      generator_replay_samples: 2
+      generator_renoise_time_strategy: random
+      dmd_projection: false
+      base_dmd_weight: 0.0
+      merge_pretrained_lora: false
+data:
+  val_files: ${dataset_root}/test.parquet
+reward:
+  reward_functions:
+    va_judger:
+      media_dir: /path/to/outputs/pika_vggsound_4step_replay2_random/media
+algorithm:
+  old_policy_decay_schedule: delayed_linear_to_0_999
+trainer:
+  experiment_name: pika_vggsound_4step_tp2_rho05_replay2_random_500
+  log_val_generations: 8
+  use_v1: false
+ray_kwargs:
+  ray_init:
+    address: auto

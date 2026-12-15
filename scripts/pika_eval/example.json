@@ -1,0 +1,25 @@
+{
+  "output": "/path/to/eval-output",
+  "prompts": "/path/to/prompts.json",
+  "snapshot": "/path/to/Pika-H3-Flex",
+  "checkpoint": "/path/to/checkpoints/global_step_200/actor",
+  "sampling": {
+    "steps": 6,
+    "width": 832,
+    "height": 480,
+    "seconds": 5,
+    "seed": 42
+  },
+  "execution": {
+    "gpus": [
+      0
+    ],
+    "export_python": "/path/to/train-venv/bin/python",
+    "sample_python": "/path/to/pika-infer-venv/bin/python"
+  },
+  "reward": {
+    "endpoints": [
+      "http://127.0.0.1:8122"
+    ]
+  }
+}

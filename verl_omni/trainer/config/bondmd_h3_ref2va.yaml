@@ -1,0 +1,22 @@
+defaults:
+  - bondmd_h3
+  - _self_
+
+# Use the Ref2VA Pika release and H3 backbone together.
+data:
+  max_prompt_length: 4096
+actor_rollout_ref:
+  model:
+    path: ${model_root}/Ref2VA
+    config_path: ${model_root}/transformer_ref
+    pipeline:
+      task: ref2va
+      height: ${actor_rollout_ref.rollout.pipeline.height}
+      width: ${actor_rollout_ref.rollout.pipeline.width}
+      num_frames: ${actor_rollout_ref.rollout.pipeline.num_frames}
+      max_sequence_length: 12288
+  rollout:
+    max_prompt_embed_length: 12288
+    pipeline:
+      task: ref2va
+      max_sequence_length: 12288

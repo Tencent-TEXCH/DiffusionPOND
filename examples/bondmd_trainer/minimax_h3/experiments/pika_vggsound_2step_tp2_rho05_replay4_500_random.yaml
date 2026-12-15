@@ -1,0 +1,14 @@
+defaults:
+- pika_vggsound_2step_tp2_rho05_replay4_500
+- _self_
+output_root: /path/to/outputs/pika_vggsound_2step_replay4_random/train
+actor_rollout_ref:
+  model:
+    bondmd:
+      generator_renoise_time_strategy: random
+reward:
+  reward_functions:
+    va_judger:
+      media_dir: /path/to/outputs/pika_vggsound_2step_replay4_random/media
+trainer:
+  experiment_name: pika_vggsound_2step_tp2_rho05_replay4_500_random

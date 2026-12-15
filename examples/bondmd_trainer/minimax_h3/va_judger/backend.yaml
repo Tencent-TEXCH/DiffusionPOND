@@ -1,0 +1,15 @@
+# Required deployment paths; launch with the independent reward Python interpreter.
+source_root: ???  # VA-Judger/videorl
+backend:
+  model: ???
+  dump_path: ???  # /path/to/this-run/inferences.jsonl
+  host: 127.0.0.1
+  port: 8122
+  prompt_mode: dimension_scores
+  temperature: 0
+  top_p: 1
+  vllm_tensor_parallel_size: 2
+  vllm_gpu_memory_utilization: 0.8
+  vllm_max_model_len: 24576
+  vllm_max_num_seqs: 24
+  max_new_tokens: 2048

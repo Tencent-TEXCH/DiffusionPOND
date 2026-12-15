@@ -1,0 +1,186 @@
+defaults:
+- diffusion_trainer
+- _self_
+model_root: ???
+pika_root: ???
+pika_manifest: ${pika_root}/manifest.json
+dataset_root: ???
+output_root: ???
+reward_endpoint: ???
+sampling:
+  num_inference_steps: ${pika_schedule:${pika_manifest},null,num_inference_steps}
+  base_schedule: ${pika_schedule:${pika_manifest},${sampling.num_inference_steps},base_schedule}
+  video_flow_shift: ${pika_schedule:${pika_manifest},${sampling.num_inference_steps},video_flow_shift}
+  audio_flow_shift: ${pika_schedule:${pika_manifest},${sampling.num_inference_steps},audio_flow_shift}
+data:
+  train_batch_size: 32
+  val_max_samples: 128
+  max_prompt_length: 1024
+  truncation: error
+  seed: 42
+  train_files: ${dataset_root}/train.parquet
+  val_files: ${dataset_root}/test.parquet
+algorithm:
+  trainer_type: direct_preference
+  sample_source: online
+  timestep_fraction: 1.0
+  old_policy_decay: 0.98
+  old_policy_update_interval: 1
+  adv_mode: continuous
+actor_rollout_ref:
+  model:
+    architecture: MiniMaxH3Pipeline
+    algorithm: bondmd
+    model_type: diffusion_bondmd_model
+    external_lib: verl_omni.pipelines.minimax_h3_bondmd
+    attn_backend: _flash_3_varlen_hub
+    enable_gradient_checkpointing: true
+    lora_rank: ${pika_lora:${pika_manifest},rank}
+    lora_alpha: ${pika_lora:${pika_manifest},alpha}
+    lora_dtype: fp32
+    policy_state_adapters: ${bondmd_adapters:}
+    target_modules: ${pika_lora:${pika_manifest},target_modules}
+    fsdp_layer_prefixes:
+    - transformer_blocks.
+    - token_refiner.refiner_blocks.
+    path: ${model_root}/FL2VA
+    config_path: ${model_root}/transformer
+    lora_adapter_path: ${pika_root}/adapter.safetensors
+    bondmd:
+      merge_pretrained_lora: false
+      generator_target_modules: null
+      generator_lora_rank: null
+      generator_lora_alpha: null
+      bon_n: 4
+      buffer_size: 4
+      fake_worst_mix_ratio: 0.5
+      score_lr: 0.0001
+      score_updates: 4
+      score_keep_unsharded: false
+      # This reward compares candidate groups; singleton diagnostics are invalid.
+      online_reward: false
+      packed_forward: true
+      online_samples_per_prompt: 4
+      generator_replay_samples: 1
+    pipeline:
+      num_inference_steps: ${sampling.num_inference_steps}
+      base_schedule: ${sampling.base_schedule}
+      video_flow_shift: ${sampling.video_flow_shift}
+      audio_flow_shift: ${sampling.audio_flow_shift}
+  actor:
+    strategy: fsdp2
+    ppo_mini_batch_size: ${data.train_batch_size}
+    ppo_micro_batch_size_per_gpu: 1
+    ppo_epochs: 1
+    shuffle: false
+    optim:
+      lr: 0.0001
+      weight_decay: 0
+      betas:
+      - 0.9
+      - 0.99
+      override_optimizer_config:
+        eps: 1.0e-08
+      clip_grad: 1.0
+    diffusion_loss:
+      loss_mode: bondmd
+    fsdp_config:
+      wrap_policy:
+        min_num_params: 0
+        transformer_layer_cls_to_wrap:
+        - MiniMaxH3TransformerBlock
+        - MiniMaxH3TokenRefinerBlock
+      model_dtype: bfloat16
+      param_offload: false
+      optimizer_offload: false
+      ulysses_sequence_parallel_size: 1
+    checkpoint:
+      save_lora_only: true
+  rollout:
+    name: vllm_omni
+    max_num_seqs: 1
+    rollout_attn_backend: FLASH_ATTN_3_HUB
+    tensor_model_parallel_size: 2
+    text_encoder_tp_size: 2
+    ulysses_degree: 1
+    ring_degree: 1
+    vae_patch_parallel_size: 1
+    vae_parallel_mode: tile
+    vae_use_tiling: false
+    seed: 42
+    load_format: safetensors
+    layered_summon: true
+    calculate_log_probs: false
+    rollout_adapter: old
+    free_cache_engine: false
+    'n': ${actor_rollout_ref.model.bondmd.buffer_size}
+    agent:
+      num_workers: 32
+      default_agent_loop: minimax_h3_diffusion_single_turn_agent
+    pipeline:
+      task: t2va
+      aspect_ratio: '16:9'
+      height: 480
+      width: 832
+      num_frames: 124
+      frame_rate: 24.0
+      true_cfg_scale: 1.0
+      max_sequence_length: 1024
+      output_type: pt
+      num_inference_steps: ${sampling.num_inference_steps}
+      base_schedule: ${sampling.base_schedule}
+      video_flow_shift: ${sampling.video_flow_shift}
+      audio_flow_shift: ${sampling.audio_flow_shift}
+    val_kwargs:
+      pipeline: ${actor_rollout_ref.rollout.pipeline}
+    engine_kwargs:
+      vllm_omni:
+        init_timeout: 1800
+        stage_init_timeout: 1200
+reward:
+  num_workers: 1
+  reward_model:
+    enable: false
+  custom_reward_function:
+    path: pkg://verl_omni.reward_loop.reward_manager.multi
+    name: _multi_reward_placeholder
+    use_accelerator: false
+  reward_manager:
+    _target_: verl.workers.config.reward_model.RewardManagerConfig
+    source: importlib
+    name: MultiVisualRewardManager
+    module:
+      _target_: verl.trainer.config.config.ModuleConfig
+      path: pkg://verl_omni.reward_loop.reward_manager
+  aggregation: weighted_sum
+  reward_functions:
+    va_judger:
+      path: pkg://verl_omni.utils.reward_score.va_judger
+      name: compute_score
+      weight: 1.0
+      required: true
+      endpoint: ${reward_endpoint}
+      group_size: ${actor_rollout_ref.model.bondmd.buffer_size}
+      fps: ${actor_rollout_ref.rollout.pipeline.frame_rate}
+      timeout: 900
+      media_dir: ${output_root}/media
+trainer:
+  total_epochs: 100
+  total_training_steps: 500
+  project_name: bondmd
+  logger:
+  - console
+  - tensorboard
+  video_fps: ${actor_rollout_ref.rollout.pipeline.frame_rate}
+  nnodes: 4
+  n_gpus_per_node: 8
+  save_freq: 50
+  resume_mode: disable
+  val_before_train: false
+  test_freq: 0
+  max_actor_ckpt_to_keep: 5
+  rollout_data_save_freq: 50
+  experiment_name: pika_h3_bondmd
+  default_local_dir: ${output_root}/checkpoints
+  rollout_data_dir: ${output_root}/rollout_data
+  validation_data_dir: ${output_root}/validation_data

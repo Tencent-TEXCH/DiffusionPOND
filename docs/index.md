@@ -1,0 +1,220 @@
+# Welcome to VeRL-Omni's documentation!
+
+Last updated: 09/28/2026
+
+[VeRL-Omni](https://github.com/verl-project/verl-omni) is a general RL training framework focused on multimodal generative models, built on top of [verl](https://github.com/verl-project/verl). It originated from the multi-modal generation RL effort in `verl`, and now has a dedicated home so it can evolve in a more focused way.
+
+## Scope
+
+VeRL-Omni targets RL post-training for three families of generative models:
+
+1. **Diffusion generative models** for image, video, and audio — e.g., Qwen-Image, Wan2.2.
+2. **Unified multimodal understanding + generation models** — e.g., BAGEL, HunyuanImage-3.0.
+3. **Omni-modality models** that jointly handle text, image, audio, and video — e.g., Qwen3-Omni.
+
+## Key capabilities
+
+- **Specialized rollout** via [vLLM-Omni](https://github.com/vllm-project/vllm-omni) for high-throughput diffusion and multimodal generation.
+- **Flexible reward pipelines** spanning rule-based rewards, model-based rewards, and multimodal reward computation.
+- **Modular training backends** that plug into existing parallelism (FSDP, USP) and other optimizations rather than rebuilding the stack from scratch.
+- **End-to-end examples and benchmarks** validating co-located sync and separate-async RL on the model families above.
+- **High training throughput** — on our reference Qwen-Image FlowGRPO setup, VeRL-Omni achieves **up to ~25% higher end-to-end throughput** than the diffusers-based [`flow_grpo`](https://github.com/yifan123/flow_grpo) reference implementation, driven by vLLM-Omni rollout, FSDP/USP training, and asynchronous reward computation on a dedicated GPU pool.
+
+See {doc}`start/models` for the full model catalogue and which algorithms run on each model.
+
+```{toctree}
+:maxdepth: 2
+:caption: Getting Started
+
+start/install.md
+start/engine_backends.md
+start/install_npu.md
+start/install_rocm.md
+start/models.md
+start/flowgrpo_quickstart.md
+start/multi_node_training.md
+start/model_merger.md
+start/metrics.md
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Configuration
+
+examples/config.md
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Advanced Features
+
+algo/async_reward.md
+algo/named_reward_models.md
+algo/rollout_correction.md
+algo/separate_async_omni.md
+start/rollout_batching.md
+start/http_scorer.md
+start/diffusion_v1.md
+start/rl_insight.md
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Algorithms
+
+algo/flowgrpo.md
+algo/flowdppo.md
+algo/diffusion_dpo.md
+algo/diffusionnft.md
+algo/grpo_guard.md
+algo/mixgrpo.md
+algo/diffusion_opd.md
+algo/omni_opd.md
+algo/deterministic_post_training.md
+algo/performance.md
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Examples
+
+examples/flowgrpo_trainer.md
+examples/flowdppo_trainer.md
+examples/dpo_trainer.md
+examples/dapo_trainer.md
+examples/dancegrpo_trainer.md
+examples/flux1/dancegrpo_trainer_flux1.md
+examples/diffusionnft_trainer.md
+examples/grpoguard_trainer.md
+examples/gspo_trainer.md
+examples/qwen3_omni/gspo_trainer_qwen3_omni.md
+examples/mixgrpo_trainer.md
+examples/diffusionopd_trainer.md
+examples/flowgrpo_trainer_sd35_drm.md
+examples/bagel/flowgrpo_trainer_bagel.md
+examples/qwen3_tts/grpo_trainer_qwen3_tts.md
+examples/qwen_image/flowgrpo_trainer_qwen_image.md
+examples/qwen_image_edit/flowgrpo_trainer_qwen_image_edit.md
+examples/ltx2/flowgrpo_trainer_ltx2.md
+examples/minimax_h3/diffusionnft_trainer_minimax_h3.md
+examples/boogu_image/diffusionnft_trainer_boogu_image.md
+examples/boogu_image/flowgrpo_trainer_boogu_image.md
+examples/minimax_h3/flowgrpo_trainer_minimax_h3.md
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Performance Tuning Guide
+
+perf/tuning_guide.md
+perf/diffusion_mfu.md
+perf/profiler.md
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Hardware Support
+
+start/flowgrpo_quickstart_npu.md
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: API Reference
+
+api/trainer.rst
+api/workers.rst
+api/rollout.rst
+api/reward.rst
+api/pipelines.rst
+api/utils.rst
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Developer Guide
+
+contributing/editing-agent-instructions.md
+contributing/ci_cd.md
+contributing/testing_guide.md
+contributing/integrating_prompt_embedding_cache.md
+contributing/integrating_an_omni_model.md
+contributing/integrating_a_diffusion_model.md
+contributing/integrating_an_i2i_diffusion_model.md
+contributing/integrating_a_non_diffusers_model.md
+contributing/integrating_a_stepwise_continuous_batching_model.md
+contributing/integrating_a_new_policy_gradient_algorithm_for_diffusion_model.md
+contributing/integrating_a_new_direct_preference_algorithm_for_diffusion_model.md
+contributing/gpu_smoke_tests.md
+contributing/npu_smoke_tests.md
+contributing/common_pitfalls.md
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Community
+
+community/governance.md
+```
+
+## Contribution
+
+VeRL-Omni is free software; you can redistribute it and/or modify it under the terms
+of the Apache License 2.0. We welcome contributions.
+Join us on [GitHub](https://github.com/verl-project/verl-omni) for discussions.
+
+See the [2026 Q2 roadmap](https://github.com/verl-project/verl/issues/5755) for planned work.
+
+### Code Linting and Formatting
+
+We use pre-commit to help improve code quality. To initialize pre-commit, run:
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+To resolve CI errors locally, you can also manually run pre-commit by:
+
+```bash
+pre-commit run
+```
+
+### Adding CI tests
+
+If possible, please add CI test(s) for your new feature. See {doc}`contributing/testing_guide` for the L1-L4 test taxonomy, placement rules, and coverage policy.
+
+Pick the most relevant workflow from [`.github/workflows/`](https://github.com/verl-project/verl-omni/tree/main/.github/workflows):
+
+| Workflow | When to use |
+|---|---|
+| `cpu_unit_tests.yml` | New tests that run without a GPU (file name must end with `_on_cpu.py`) |
+| `gpu_smoke.yml` | GPU-requiring tests for trainer, worker, rollout, or agent-loop changes |
+| `sanity.yml` | Static / import-level checks under `tests/special_sanity/` |
+
+Steps:
+
+1. Place your test file in the appropriate directory under `tests/` (e.g. `tests/trainer/`, `tests/workers/`, `tests/agent_loop/`).
+2. Open the chosen workflow yml and add any missing path patterns to its `paths` section so the workflow triggers on your changes.
+3. Keep the test as lightweight as possible — use small models, reduced steps, and CPU where feasible (see existing `*_on_cpu.py` scripts for examples).
+
+For GPU smoke tests, see {doc}`contributing/gpu_smoke_tests` for how to register
+tests in the right group and run them locally.
+
+#### Triggering CI on pull requests
+
+Most PR workflows are label-driven. Add a label whose name contains `ci` to run
+the matching checks:
+
+| Label | Effect |
+|---|---|
+| `ci-core` | Core GPU smoke (2 GPUs) (training, reward, rollout modules) |
+| `ci-e2e-omni` | Omni trainer e2e GPU smoke (2 GPUs) |
+| `ci-e2e-diffusion` | Diffusion trainer e2e GPU smoke (4 GPUs) |
+| `ready-for-ci` | Selective GPU smoke suite in parallel (Up to 8 GPUs), plus the full NPU smoke suite when the PR matches the NPU path filter |
+| `ci-npu` | Full NPU smoke suite (8 NPUs) |
+| `ci-npu-rollout` | NPU rollout smoke only |
+| `ci-npu-flowgrpo` | NPU FlowGRPO smoke only |
+
+Labels are removed automatically when new commits are pushed; re-apply the
+label after each update. 

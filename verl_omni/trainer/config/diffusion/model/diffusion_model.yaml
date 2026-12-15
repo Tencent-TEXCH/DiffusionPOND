@@ -1,0 +1,250 @@
+# Format checks enforced on CI:
+# 1. Comments must appear above each field.
+# 2. There must be a blank line between each field.
+# 3. Inline comments (after a field on the same line) are not allowed.
+# 4. Indentation level is respected for nested fields.
+
+# Target class for this configuration
+_target_: verl_omni.workers.config.diffusion.DiffusionModelConfig
+
+# path to the huggingface model
+path: ~/models/Qwen/Qwen-Image
+
+# RL algorithm name
+algorithm: flow_grpo
+
+# path to the huggingface tokenizer. In case it is not the same as path
+tokenizer_path: null
+
+# Optional per-text-encoder tokenizers for models with multiple text encoders
+extra_tokenizers: null
+
+# whether to use shared memory for model loading
+use_shm: False
+
+# whether to trust remote code.
+trust_remote_code: False
+
+# custom chat template for the model
+custom_chat_template: null
+
+# whether to use external libs for the model
+external_lib: null
+
+# whether to enable gradient checkpointing.
+enable_gradient_checkpointing: True
+
+# Optional model config path. If null, backends use <path>/<transformer_subfolder>.
+config_path: null
+
+# Subfolder containing the diffusion transformer weights/config.
+transformer_subfolder: transformer
+
+# Diffusers attention backend.
+# Supported: "native", "_native_npu", "flash_varlen_hub", "_flash_3_varlen_hub"
+# GPU default; NPU recipes override with _native_npu. Falls back to native when FA2/FA3 deps are missing.
+attn_backend: _flash_3_varlen_hub
+
+# Whether to compile repeated diffusion transformer blocks before FSDP2 sharding.
+# Currently requires Ulysses SP=1 because SP collectives inside a full block graph,
+# checkpoint recomputation, and FSDP2 DP collectives need distributed ordering validation.
+use_regional_compile: False
+
+# Keyword arguments forwarded to Diffusers ``compile_repeated_blocks``.
+regional_compile_options:
+
+  # Compiler backend used for regional compilation.
+  backend: inductor
+
+  # Compiler mode; default avoids CUDA graph capture during the first rollout.
+  mode: default
+
+  # Allow intentional eager boundaries around unsupported third-party code.
+  fullgraph: False
+
+  # Text masks, resolutions, and frame counts commonly produce input-dependent shapes.
+  # Workloads that guarantee fixed shapes can override this for stronger specialization.
+  dynamic: True
+
+# Set to positive value to enable LoRA (e.g., 32)
+lora_rank: 0
+
+# LoRA scaling factor
+lora_alpha: 64
+
+# Lora initialization method.
+lora_init_weights: gaussian
+
+# Target modules for LoRA adaptation
+target_modules: all-linear
+
+# Target parameters for LoRA adaptation
+target_parameters: null
+
+# Exclude modules from LoRA adaptation
+exclude_modules: null
+
+# LoRA (Low-Rank Adaptation) configuration
+lora:
+
+  # whether to merge LoRA into base weights before transferring to vllm_omni
+  merge: False
+
+# Path to pre-trained LoRA adapter to load for continued training
+lora_adapter_path: null
+
+# Named LoRA policy states required by the algorithm. "reference" disables adapters.
+policy_state_adapters: ["default"]
+
+# Convert LoRA parameters to a target dtype for numerical stability (e.g., "fp32", "bf16").
+# Default null means no conversion.
+lora_dtype: null
+
+# FSDP layer name prefixes for LoRA parameter layered summon.
+fsdp_layer_prefixes: ["transformer_blocks."]
+
+# MTP
+mtp: 
+
+  # Required when using verl.utils.omega_conf_to_dataclass to instantiate dataclass configs
+  _target_: verl.workers.config.MtpConfig
+
+  # Whether to enable MTP
+  enable: False
+
+# Pipeline configuration for diffusion model generation
+pipeline:
+
+  # Required when using verl.utils.omega_conf_to_dataclass to instantiate dataclass configs
+  _target_: verl_omni.workers.config.diffusion.DiffusionPipelineConfig
+
+  # image/video height
+  height: ${oc.select:actor_rollout_ref.rollout.pipeline.height,512}
+
+  # image/video width
+  width: ${oc.select:actor_rollout_ref.rollout.pipeline.width,512}
+
+  # inference steps
+  num_inference_steps: ${oc.select:actor_rollout_ref.rollout.pipeline.num_inference_steps,10}
+
+  # Classifier-free guidance scale
+  true_cfg_scale: ${oc.select:actor_rollout_ref.rollout.pipeline.true_cfg_scale,1.0}
+
+  # Maximum text-encoder token sequence length
+  max_sequence_length: ${oc.select:actor_rollout_ref.rollout.pipeline.max_sequence_length,512}
+
+  # Distilled guidance scale
+  guidance_scale: ${oc.select:actor_rollout_ref.rollout.pipeline.guidance_scale,null}
+
+  # Reference-image resize short edge for compatible pipelines
+  reference_image_short_edge: ${oc.select:actor_rollout_ref.rollout.pipeline.reference_image_short_edge,null}
+
+  # Wan2.2 video number of frames
+  num_frames: ${oc.select:actor_rollout_ref.rollout.pipeline.num_frames,1}
+
+  # Audio-video frame rate
+  frame_rate: ${oc.select:actor_rollout_ref.rollout.pipeline.frame_rate,24.0}
+
+  # Task label forwarded to the vLLM-Omni request `task`, pipeline-specific
+  task: ${oc.select:actor_rollout_ref.rollout.pipeline.task,null}
+
+  # Keyframe frame positions for pipelines that accept them
+  frame_indices: ${oc.select:actor_rollout_ref.rollout.pipeline.frame_indices,null}
+
+  # MiniMax H3 video-stream sigma-schedule shift
+  video_flow_shift: ${oc.select:actor_rollout_ref.rollout.pipeline.video_flow_shift,12.0}
+
+  # H3 audio-stream schedule shift.
+  audio_flow_shift: ${oc.select:actor_rollout_ref.rollout.pipeline.audio_flow_shift,null}
+
+  # Share the distilled sampling schedule with rollout and validation.
+  base_schedule: ${oc.select:actor_rollout_ref.rollout.pipeline.base_schedule,null}
+
+# BoNDMD alternating score / generator update settings.
+bondmd:
+
+  # Target config class.
+  _target_: verl_omni.workers.config.diffusion.bondmd.BoNDMDConfig
+
+  # Sample N candidates without replacement from each prompt buffer.
+  bon_n: 4
+
+  # Number of EMA candidates generated and scored per prompt.
+  buffer_size: 8
+
+  # All selected positives participate in FM, with total per-prompt mass one.
+  top_k: 1
+
+  # Normalize each reward component before combining for selection.
+  reward_group_normalization: true
+  optimality_reward_weighting: false
+
+  # Reuse detached online clean predictions within this iteration only.
+  clean_trajectory_replay: true
+  rollout_early_exit: false
+  online_reward: true
+  sample_log: true
+  cfg_scale: 0.0
+  base_dmd_weight: 0.0
+
+  # PDMD endpoint projection, independently per sample and video/audio modality.
+  dmd_projection: true
+
+  # Batch selected FM targets. Set a positive cap when limited by activation memory.
+  score_micro_batch_size: null
+  score_keep_unsharded: true
+
+  # Number of bottom-ranked targets; each receives rho / bottom_k weight by default.
+  bottom_k: 1
+
+  # Number of FM optimizer steps per generator step.
+  # Generate fresh online FM targets on rollout workers; keep EMA candidates separate.
+  score_online_rollout: true
+  # Retain FA3 outputs for the first N transformer blocks; trades VRAM for recompute.
+  preserve_attention_blocks: 0
+
+  online_samples_per_prompt: 4
+  generator_replay_samples: 1
+  generator_renoise_time_strategy: last
+  generator_replay_noise_strategy: random
+
+  # Maximum replays per generator forward; null batches all selected replays.
+  generator_replay_chunk_size: null
+
+  score_updates: 4
+
+  # Weight of the explicit bottom-k fake-score FM loss.
+  fake_worst_mix_ratio: 0.0
+
+  # Learning rate shared by the two score adapters.
+  score_lr: 1e-4
+
+  # Gather FSDP parameters once per no-grad online rollout; trades VRAM for speed.
+  online_sample_keep_unsharded: true
+
+  # Additive denominator stabilization in the DMD target.
+  # Sum per-modality means for both score FM and generator DMD.
+  video_loss_weight: 1.0
+  audio_loss_weight: 1.0
+  dmd_epsilon: 1e-6
+
+# Rollout Algorithm configuration
+algo:
+
+  # Required when using verl.utils.omega_conf_to_dataclass to instantiate dataclass configs
+  _target_: verl_omni.workers.config.diffusion.DiffusionRolloutAlgoConfig
+
+  # Magnitude of SDE noise injected inside the active window
+  noise_level: ${oc.select:actor_rollout_ref.rollout.algo.noise_level,1.0}
+
+  # SDE variant: "sde" or "cps"
+  sde_type: ${oc.select:actor_rollout_ref.rollout.algo.sde_type,sde}
+
+  # Number of denoising steps selected from sde_window_range; null = all steps
+  sde_window_size: ${oc.select:actor_rollout_ref.rollout.algo.sde_window_size,null}
+
+  # [start, end) range of eligible denoising steps; null = entire trajectory
+  sde_window_range: ${oc.select:actor_rollout_ref.rollout.algo.sde_window_range,null}
+
+  # Whether selected SDE steps must form one consecutive window
+  sde_contiguous: ${oc.select:actor_rollout_ref.rollout.algo.sde_contiguous,true}

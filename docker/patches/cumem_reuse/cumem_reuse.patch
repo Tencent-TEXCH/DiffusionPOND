@@ -1,0 +1,47 @@
+--- a/vllm/device_allocator/cumem.py
++++ b/vllm/device_allocator/cumem.py
+@@ -261,15 +261,21 @@
+             if data.tag in offload_tags:
+                 backup_bytes += handle[1]
+                 size_in_bytes = handle[1]
+-                cpu_backup_tensor = torch.empty(
+-                    size_in_bytes,
+-                    dtype=torch.uint8,
+-                    device="cpu",
+-                    pin_memory=PIN_MEMORY,
+-                )
++                # Reuse the exact-sized buffer for this live allocation. Its
++                # contents are refreshed on every sleep, after online/EMA updates.
++                cpu_backup_tensor = data.cpu_backup_tensor
++                if cpu_backup_tensor is None:
++                    cpu_backup_tensor = torch.empty(
++                        size_in_bytes,
++                        dtype=torch.uint8,
++                        device="cpu",
++                        pin_memory=PIN_MEMORY,
++                    )
+                 cpu_ptr = cpu_backup_tensor.data_ptr()
+                 libcudart.cudaMemcpy(cpu_ptr, ptr, size_in_bytes)
+                 data.cpu_backup_tensor = cpu_backup_tensor
++            else:
++                data.cpu_backup_tensor = None
+             try:
+                 unmap_and_release(handle)
+             finally:
+@@ -307,6 +313,7 @@
+                 if data.cpu_backup_tensor is not None:
+                     has_policy_conflict = True
+                 continue
++            data.cpu_backup_tensor = None
+             torch.accelerator.synchronize(data.handle[0])
+             unmap_and_release(data.handle)
+             data.is_asleep = True
+@@ -353,7 +360,7 @@
+                         )
+                         cpu_ptr = cpu_backup_tensor.data_ptr()
+                         libcudart.cudaMemcpy(ptr, cpu_ptr, size_in_bytes)
+-                        data.cpu_backup_tensor = None
++                        # Keep storage for the next sleep; is_asleep controls restore.
+ 
+     @contextmanager
+     def use_memory_pool(self, tag: str | None = None):
